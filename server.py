@@ -1,6 +1,10 @@
 import sys
 import json
 import os
+import smtplib
+import uuid
+from datetime import datetime, timedelta
+from email.message import EmailMessage
 from flask import Flask, request, jsonify, session, send_from_directory
 from werkzeug.security import check_password_hash
 
@@ -120,6 +124,17 @@ def reserve_carpool(idx):
         with open(DATA_FILE, 'w', encoding='utf-8') as f:
             json.dump(site_data, f, ensure_ascii=False, indent=4)
             
+        # Envoi de l'email si le contact est une adresse mail
+        creator_contact = carpool.get('contact', '')
+        if '@' in creator_contact:
+            send_recap_email(
+                creator_contact, 
+                carpool.get('route', ''), 
+                carpool.get('date', ''), 
+                req_data.get('name'), 
+                req_data.get('contact')
+            )
+            
         return jsonify({"success": True})
     except Exception as e:
         log_error(f"Error reserving carpool: {str(e)}")
@@ -138,6 +153,53 @@ def save_data():
     except Exception as e:
         log_error(f"Error saving data: {str(e)}")
         return jsonify({"error": "Failed to save data"}), 500
+
+def create_ical(route, date_str, res_name, res_contact):
+    now = datetime.utcnow().strftime("%Y%m%dT%H%M%SZ")
+    tomorrow = (datetime.utcnow() + timedelta(days=1)).strftime("%Y%m%dT120000Z") # Faute de date structurée, on met +1 jour
+    uid = str(uuid.uuid4())
+    ical = f"""BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//BEC Rugby//Covoiturage//FR
+BEGIN:VEVENT
+UID:{uid}
+DTSTAMP:{now}
+DTSTART:{tomorrow}
+SUMMARY:Covoiturage: {route}
+DESCRIPTION:Réservation de {res_name} ({res_contact}). Date prévue : {date_str}
+END:VEVENT
+END:VCALENDAR"""
+    return ical
+
+def send_recap_email(to_email, route, date_str, res_name, res_contact):
+    # /!\ A CONFIGURER /!\
+    SMTP_SERVER = "smtp.gmail.com"
+    SMTP_PORT = 587
+    SMTP_USER = "ton_email@gmail.com" # <-- Remplacer par ta vraie adresse
+    SMTP_PASS = "ton_mot_de_passe"    # <-- Remplacer par ton vrai mot de passe d'application
+
+    if SMTP_USER == "ton_email@gmail.com":
+        log_error("Email non configuré. Envoi ignoré.")
+        return
+
+    msg = EmailMessage()
+    msg['Subject'] = f"Nouvelle réservation de covoiturage : {route}"
+    msg['From'] = SMTP_USER
+    msg['To'] = to_email
+
+    msg.set_content(f"Bonjour,\n\nUne nouvelle personne a réservé pour votre trajet !\n\nTrajet : {route}\nDate : {date_str}\n\nCoordonnées du passager :\nNom : {res_name}\nContact : {res_contact}\n\nMerci,\nLe BEC Rugby")
+
+    ical_data = create_ical(route, date_str, res_name, res_contact)
+    msg.add_attachment(ical_data.encode('utf-8'), maintype='text', subtype='calendar', filename='covoiturage.ics')
+
+    try:
+        with smtplib.SMTP(SMTP_SERVER, SMTP_PORT) as server:
+            server.starttls()
+            server.login(SMTP_USER, SMTP_PASS)
+            server.send_message(msg)
+            print(f"Email envoyé avec succès à {to_email}")
+    except Exception as e:
+        log_error(f"Erreur envoi email: {e}")
 
 @app.route('/api/upload', methods=['POST'])
 def upload_file():
