@@ -51,6 +51,7 @@
                     <div style="opacity: 0.7;">Chargement du score...</div>
                 </div>
                 <button class="btn-live" id="btn-veo" onclick="window.location.href='#'">REGARDER LE LIVE VEO</button>
+                <div id="match-summary-container" style="margin-top: 15px; font-size: 14px; opacity: 0.9; max-width: 400px; margin-left: auto; margin-right: auto; line-height: 1.4; display: none;"></div>
             </div>
 
             <h1 class="main-title">BEC, 130 ans, éternelle</h1>
@@ -143,6 +144,12 @@
                                 alert('Le lien du live n\'est pas encore disponible.');
                             }
                         };
+                        // Résumé du match
+                        if(data.last_match.summary && data.last_match.summary.trim() !== '') {
+                            const summaryDiv = document.getElementById('match-summary-container');
+                            summaryDiv.innerHTML = '<strong>Résumé :</strong> ' + data.last_match.summary.replace(/\n/g, '<br>');
+                            summaryDiv.style.display = 'block';
+                        }
                     }
                 })
                 .catch(err => console.error("Erreur chargement données:", err));

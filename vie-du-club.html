@@ -39,6 +39,12 @@
             <p class="page-subtitle">Au-delà du terrain : communauté, valeurs et entraide.</p>
         </div>
 
+        <!-- Section Actualités -->
+        <section class="club-section" id="news-section" style="display: none;">
+            <h2 class="section-title">DERNIÈRES ACTUALITÉS</h2>
+            <div id="public-news-container" style="display: flex; flex-direction: column; gap: 15px;"></div>
+        </section>
+
         <!-- Section Label Engagé -->
         <section class="club-section label-details">
             <h2 class="section-title">NOTRE LABEL CLUB ENGAGÉ</h2>
@@ -65,13 +71,8 @@
         <section class="club-section gallery-section">
             <h2 class="section-title">GALERIE PHOTOS</h2>
             <p class="section-desc">Retrouvez les meilleurs moments de la saison, de l'École de Rugby jusqu'aux Séniors.</p>
-            <div class="photo-grid">
-                <div class="photo-placeholder">Tournoi M14</div>
-                <div class="photo-placeholder">Match Fédérale 1</div>
-                <div class="photo-placeholder">Soirée Partenaires</div>
-                <div class="photo-placeholder">Entraînement</div>
-                <div class="photo-placeholder">Remise de Maillots</div>
-                <div class="photo-placeholder">Déplacement à l'Extérieur</div>
+            <div class="photo-grid" id="public-photos-container">
+                <!-- Rempli par JavaScript -->
             </div>
         </section>
 
@@ -118,5 +119,42 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/ScrollTrigger.min.js"></script>
     <script type="module" src="app.js?v=3"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            fetch('/api/data')
+                .then(res => res.json())
+                .then(data => {
+                    // Actualités
+                    if(data.news && data.news.length > 0) {
+                        document.getElementById('news-section').style.display = 'block';
+                        const newsCont = document.getElementById('public-news-container');
+                        newsCont.innerHTML = '';
+                        data.news.forEach(n => {
+                            newsCont.innerHTML += `
+                                <div class="content-box" style="text-align: left; background: rgba(0,0,0,0.4); border-left: 4px solid var(--primary-burgundy);">
+                                    <h3 style="color: var(--primary-burgundy); margin: 0 0 5px 0;">${n.title}</h3>
+                                    <small style="opacity: 0.6; display: block; margin-bottom: 10px;">${n.date}</small>
+                                    <p style="margin: 0; line-height: 1.5; font-size: 14px;">${n.content.replace(/\n/g, '<br>')}</p>
+                                </div>
+                            `;
+                        });
+                    }
+
+                    // Photos
+                    if(data.photos && data.photos.length > 0) {
+                        const photosCont = document.getElementById('public-photos-container');
+                        photosCont.innerHTML = '';
+                        data.photos.forEach(p => {
+                            photosCont.innerHTML += `
+                                <a href="${p.link}" target="_blank" class="photo-placeholder" style="text-decoration: none; color: white; display: flex; align-items: center; justify-content: center;">
+                                    <span>${p.title} <br><small style="opacity:0.7;">(Voir l'album)</small></span>
+                                </a>
+                            `;
+                        });
+                    }
+                })
+                .catch(err => console.error("Erreur chargement données:", err));
+        });
+    </script>
 </body>
 </html>

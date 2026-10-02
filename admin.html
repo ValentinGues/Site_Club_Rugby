@@ -60,6 +60,10 @@
                     <input type="text" id="score-veo-link" placeholder="Ex: https://app.veo.co/matches/.../embed">
                     <small style="color: #666; font-size: 12px; margin-top: 5px;">⚠️ Pour que la vidéo s'affiche dans le site sans bloquer la connexion, utilisez impérativement le lien d'intégration "Embed" fourni par VEO.</small>
                 </div>
+                <div class="form-group">
+                    <label>Résumé du dernier match</label>
+                    <textarea id="score-summary" rows="4" style="padding:8px; border:1px solid #ccc; border-radius:4px; font-family:inherit;"></textarea>
+                </div>
             </div>
 
             <div class="tab-content" id="tab-ranking">
@@ -83,12 +87,32 @@
 
             <div class="tab-content" id="tab-news">
                 <h3>Actualités du club</h3>
-                <p>Fonctionnalité d'ajout d'actualités à venir (bientôt disponible).</p>
+                <div id="admin-news-list" style="margin-bottom: 20px;"></div>
+                
+                <div class="form-group" style="background: #e8e8e8;">
+                    <h4>Ajouter une Actualité</h4>
+                    <label>Titre</label>
+                    <input type="text" id="new-news-title">
+                    <label>Date (ex: 15 Octobre 2026)</label>
+                    <input type="text" id="new-news-date">
+                    <label>Contenu</label>
+                    <textarea id="new-news-content" rows="3"></textarea>
+                    <button id="btn-add-news" class="btn-join" style="margin-top:10px;">Ajouter cette actualité</button>
+                </div>
             </div>
 
             <div class="tab-content" id="tab-photos">
-                <h3>Albums Photos</h3>
-                <p>Fonctionnalité d'ajout d'albums à venir (bientôt disponible).</p>
+                <h3>Albums Photos (Vie du Club)</h3>
+                <div id="admin-photos-list" style="margin-bottom: 20px;"></div>
+                
+                <div class="form-group" style="background: #e8e8e8;">
+                    <h4>Ajouter un Album</h4>
+                    <label>Titre de l'événement</label>
+                    <input type="text" id="new-photo-title">
+                    <label>Lien de l'album (Google Photos, Flickr...)</label>
+                    <input type="text" id="new-photo-link">
+                    <button id="btn-add-photo" class="btn-join" style="margin-top:10px;">Ajouter cet album</button>
+                </div>
             </div>
 
             <div class="dashboard-actions" style="margin-top: 30px; text-align: center;">

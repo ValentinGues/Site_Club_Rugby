@@ -87,6 +87,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('score-away-val').value = siteData.last_match.score_away;
         
         document.getElementById('score-veo-link').value = siteData.last_match.veo_link;
+        document.getElementById('score-summary').value = siteData.last_match.summary || "";
 
         // Remplir le classement
         const tbody = document.getElementById('admin-ranking-body');
@@ -104,7 +105,75 @@ document.addEventListener('DOMContentLoaded', () => {
                 `;
             });
         }
+
+        // Remplir Actualités
+        renderNewsAdmin();
+
+        // Remplir Photos
+        renderPhotosAdmin();
     }
+
+    function renderNewsAdmin() {
+        const newsList = document.getElementById('admin-news-list');
+        newsList.innerHTML = '';
+        if(!siteData.news) siteData.news = [];
+        siteData.news.forEach((n, idx) => {
+            newsList.innerHTML += `
+                <div style="border-bottom:1px solid #ccc; margin-bottom:10px; padding-bottom:10px;">
+                    <strong>${n.title}</strong> (${n.date}) <button class="btn-join" style="padding:2px 10px; font-size:12px; background:red; margin-left:10px;" onclick="window.removeNews(${idx})">X</button>
+                    <p style="font-size:12px;">${n.content}</p>
+                </div>
+            `;
+        });
+    }
+
+    function renderPhotosAdmin() {
+        const photoList = document.getElementById('admin-photos-list');
+        photoList.innerHTML = '';
+        if(!siteData.photos) siteData.photos = [];
+        siteData.photos.forEach((p, idx) => {
+            photoList.innerHTML += `
+                <div style="border-bottom:1px solid #ccc; margin-bottom:10px; padding-bottom:10px;">
+                    <strong>${p.title}</strong> - <a href="${p.link}" target="_blank">Lien</a> <button class="btn-join" style="padding:2px 10px; font-size:12px; background:red; margin-left:10px;" onclick="window.removePhoto(${idx})">X</button>
+                </div>
+            `;
+        });
+    }
+
+    window.removeNews = function(idx) {
+        siteData.news.splice(idx, 1);
+        renderNewsAdmin();
+    };
+
+    window.removePhoto = function(idx) {
+        siteData.photos.splice(idx, 1);
+        renderPhotosAdmin();
+    };
+
+    document.getElementById('btn-add-news').addEventListener('click', () => {
+        const t = document.getElementById('new-news-title').value;
+        const d = document.getElementById('new-news-date').value;
+        const c = document.getElementById('new-news-content').value;
+        if(t && c) {
+            siteData.news.unshift({title: t, date: d, content: c});
+            renderNewsAdmin();
+            document.getElementById('new-news-title').value = '';
+            document.getElementById('new-news-date').value = '';
+            document.getElementById('new-news-content').value = '';
+        }
+    });
+
+    document.getElementById('btn-add-photo').addEventListener('click', () => {
+        const t = document.getElementById('new-photo-title').value;
+        const l = document.getElementById('new-photo-link').value;
+        if(t && l) {
+            if(!siteData.photos) siteData.photos = [];
+            siteData.photos.unshift({title: t, link: l});
+            renderPhotosAdmin();
+            document.getElementById('new-photo-title').value = '';
+            document.getElementById('new-photo-link').value = '';
+        }
+    });
 
     document.getElementById('save-data-btn').addEventListener('click', () => {
         // Collecter score
@@ -117,6 +186,7 @@ document.addEventListener('DOMContentLoaded', () => {
         siteData.last_match.score_away = parseInt(document.getElementById('score-away-val').value);
         
         siteData.last_match.veo_link = document.getElementById('score-veo-link').value;
+        siteData.last_match.summary = document.getElementById('score-summary').value;
 
         // Collecter classement
         document.querySelectorAll('.r-name').forEach(inp => {
