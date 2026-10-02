@@ -79,9 +79,6 @@ def save_carpool():
         if 'carpools' not in site_data:
             site_data['carpools'] = []
             
-        site_data['carpools'].unshift(carpool_data) # wait, list in python doesn't have unshift. It's insert(0, x)
-        
-        # correct python syntax:
         site_data['carpools'].insert(0, carpool_data)
 
         with open(DATA_FILE, 'w', encoding='utf-8') as f:
