@@ -95,8 +95,15 @@
                     <input type="text" id="new-news-title">
                     <label>Date (ex: 15 Octobre 2026)</label>
                     <input type="text" id="new-news-date">
-                    <label>Lien de l'image (URL, optionnel)</label>
-                    <input type="text" id="new-news-image" placeholder="Ex: Logo/Image.png ou https://...">
+                    <label>Image de l'actualité</label>
+                    <div id="news-dropzone" style="border: 2px dashed #999; padding: 20px; text-align: center; background: #fdfdfd; cursor: pointer; border-radius: 4px; margin-bottom: 10px;">
+                        <input type="file" id="news-file-input" style="display: none;" accept="image/*">
+                    </div>
+                    <input type="hidden" id="new-news-image">
+                    <div id="news-image-preview" style="margin-bottom: 10px; display: none;">
+                        <img id="news-image-preview-img" src="" style="max-height: 100px; border-radius: 4px;">
+                        <button class="btn-join" style="padding:2px 10px; font-size:12px; background:red; vertical-align: top; margin-left: 10px;" onclick="document.getElementById('new-news-image').value=''; document.getElementById('news-image-preview').style.display='none'; document.getElementById('news-dropzone').style.display='block';">Retirer</button>
+                    </div>
                     <label>Contenu</label>
                     <textarea id="new-news-content" rows="4"></textarea>
                     <button id="btn-add-news" class="btn-join" style="margin-top:10px;">Ajouter cette actualité</button>

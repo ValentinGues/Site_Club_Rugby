@@ -163,8 +163,69 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('new-news-date').value = '';
             document.getElementById('new-news-content').value = '';
             document.getElementById('new-news-image').value = '';
+            document.getElementById('news-image-preview').style.display = 'none';
+            document.getElementById('news-dropzone').style.display = 'block';
         }
     });
+
+    // Gestion de l'upload d'image via Drag & Drop
+    const dropzone = document.getElementById('news-dropzone');
+    const fileInput = document.getElementById('news-file-input');
+
+    dropzone.addEventListener('click', () => fileInput.click());
+
+    dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.style.backgroundColor = '#eaeaea';
+    });
+    dropzone.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        dropzone.style.backgroundColor = '#fdfdfd';
+    });
+    const dropzoneText = document.createElement('span');
+    dropzoneText.textContent = 'Glissez-déposez une image ici ou cliquez pour sélectionner';
+    dropzone.insertBefore(dropzoneText, fileInput);
+
+    dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.style.backgroundColor = '#fdfdfd';
+        if(e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            handleImageUpload(e.dataTransfer.files[0]);
+        }
+    });
+    fileInput.addEventListener('change', (e) => {
+        if(e.target.files && e.target.files.length > 0) {
+            handleImageUpload(e.target.files[0]);
+        }
+    });
+
+    function handleImageUpload(file) {
+        dropzoneText.textContent = 'Upload en cours...';
+        const formData = new FormData();
+        formData.append('file', file);
+        fetch('/api/upload', {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            if(data.success) {
+                document.getElementById('new-news-image').value = data.url;
+                document.getElementById('news-image-preview-img').src = data.url;
+                document.getElementById('news-image-preview').style.display = 'block';
+                document.getElementById('news-dropzone').style.display = 'none';
+                dropzoneText.textContent = 'Glissez-déposez une image ici ou cliquez pour sélectionner';
+            } else {
+                alert("Erreur lors de l'upload : " + data.error);
+                dropzoneText.textContent = 'Glissez-déposez une image ici ou cliquez pour sélectionner';
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            alert("Erreur lors de l'upload");
+            dropzoneText.textContent = 'Glissez-déposez une image ici ou cliquez pour sélectionner';
+        });
+    }
 
     document.getElementById('btn-add-photo').addEventListener('click', () => {
         const t = document.getElementById('new-photo-title').value;

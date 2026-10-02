@@ -9,6 +9,10 @@ app.secret_key = 'super_secret_bec_rugby_key' # In prod, read from env
 
 ADMIN_FILE = 'admins.json'
 DATA_FILE = 'site_data.json'
+UPLOAD_FOLDER = 'uploads'
+
+if not os.path.exists(UPLOAD_FOLDER):
+    os.makedirs(UPLOAD_FOLDER)
 
 def log_error(msg):
     sys.stderr.write(f"[ERROR] {msg}\n")
@@ -75,6 +79,24 @@ def save_data():
     except Exception as e:
         log_error(f"Error saving data: {str(e)}")
         return jsonify({"error": "Failed to save data"}), 500
+
+@app.route('/api/upload', methods=['POST'])
+def upload_file():
+    if not session.get('admin_logged_in'):
+        return jsonify({"error": "Unauthorized"}), 401
+    
+    if 'file' not in request.files:
+        return jsonify({"error": "No file part"}), 400
+        
+    file = request.files['file']
+    if file.filename == '':
+        return jsonify({"error": "No selected file"}), 400
+        
+    if file:
+        filename = file.filename
+        filepath = os.path.join(UPLOAD_FOLDER, filename)
+        file.save(filepath)
+        return jsonify({"success": True, "url": f"{UPLOAD_FOLDER}/{filename}"})
 
 if __name__ == '__main__':
     try:
