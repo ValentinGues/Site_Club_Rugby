@@ -102,6 +102,14 @@
     </script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/ScrollTrigger.min.js"></script>
+    <!-- Modale VEO -->
+    <div id="veo-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" id="close-veo">&times;</span>
+            <iframe id="veo-iframe" src="" allowfullscreen></iframe>
+        </div>
+    </div>
+
     <script type="module" src="app.js?v=3"></script>
     <script>
         // Dynamisation de l'accueil
@@ -121,10 +129,38 @@
                                 <img src="${data.last_match.logo_away}" alt="Logo" class="team-logo-img">
                             </div>
                         `;
-                        document.getElementById('btn-veo').onclick = () => window.location.href = data.last_match.veo_link;
+                        
+                        // Gestion du clic pour ouvrir la modale VEO
+                        document.getElementById('btn-veo').onclick = (e) => {
+                            e.preventDefault();
+                            const veoLink = data.last_match.veo_link;
+                            // Si c'est un lien iframe (ou youtube), on l'assigne à la source
+                            // Si ce n'est pas fourni, on évite d'ouvrir une modale vide
+                            if (veoLink && veoLink !== '#' && veoLink !== '') {
+                                document.getElementById('veo-iframe').src = veoLink;
+                                document.getElementById('veo-modal').style.display = 'flex';
+                            } else {
+                                alert('Le lien du live n\'est pas encore disponible.');
+                            }
+                        };
                     }
                 })
                 .catch(err => console.error("Erreur chargement données:", err));
+
+            // Fermeture de la modale
+            document.getElementById('close-veo').onclick = () => {
+                document.getElementById('veo-modal').style.display = 'none';
+                document.getElementById('veo-iframe').src = ''; // stop vidéo
+            };
+            
+            // Fermer si clic en dehors du lecteur
+            window.onclick = (event) => {
+                const modal = document.getElementById('veo-modal');
+                if (event.target == modal) {
+                    modal.style.display = 'none';
+                    document.getElementById('veo-iframe').src = '';
+                }
+            };
         });
     </script>
 </body>

@@ -1,24 +1,94 @@
 {
-  "last_match": {
-    "team_home": "BEC",
-    "score_home": 33,
-    "team_away": "US BOUSCATAISE",
-    "score_away": 37,
-    "veo_link": "#veo",
-    "logo_home": "Logo/Logo_Principale.jpeg",
-    "logo_away": "Logo/Le Bouscat.jpeg"
-  },
-  "ranking": [
-    {"pos": 1, "logo": "Logo/RCL.png", "equipe": "Rugby Club Libournais", "pts": 9, "j": 2, "diff": "+28"},
-    {"pos": 2, "logo": "Logo/Le Bouscat.jpeg", "equipe": "US Bouscataise Rugby", "pts": 8, "j": 2, "diff": "+18"},
-    {"pos": 3, "logo": "Logo/Royan Saujon Rugby.jpg", "equipe": "Royan Saujon Rugby", "pts": 6, "j": 2, "diff": "+31"},
-    {"pos": 4, "logo": "Logo/Logo_Principale.jpeg", "equipe": "Bordeaux EC", "pts": 5, "j": 2, "diff": "+8"},
-    {"pos": 5, "logo": "Logo/Cestadais.png", "equipe": "RC Cestadais", "pts": 5, "j": 2, "diff": "+1"},
-    {"pos": 6, "logo": "Logo/Pimpine.png", "equipe": "Rugby Club de la Pimpine", "pts": 4, "j": 2, "diff": "-15"},
-    {"pos": 7, "logo": "Logo/angerien.jpg", "equipe": "RA C Angerien", "pts": 4, "j": 2, "diff": "+1"},
-    {"pos": 8, "logo": "Logo/rhetais.png", "equipe": "Sporting Club Rhetais", "pts": 4, "j": 2, "diff": "-10"},
-    {"pos": 9, "logo": "Logo/nieuil L'espoir.jpeg", "equipe": "RC Nieuil l'Espoir", "pts": 1, "j": 2, "diff": "-35"},
-    {"pos": 10, "logo": "Logo/Pays_Médoc_Rugby_(logo).svg", "equipe": "Pays Médoc Rugby", "pts": 0, "j": 2, "diff": "-27"}
-  ],
-  "news": []
+    "last_match": {
+        "logo_away": "Logo/Le Bouscat.jpeg",
+        "logo_home": "Logo/Logo_Principale.jpeg",
+        "score_away": 37,
+        "score_home": 33,
+        "team_away": "US BOUSCATAISE",
+        "team_home": "BEC",
+        "veo_link": "https://live.veo.co/matches/640ec5d0-aa3a-4e3c-8e9d-502acb522c24@1790509630234"
+    },
+    "news": [],
+    "ranking": [
+        {
+            "diff": "+28",
+            "equipe": "Rugby Club Libournais",
+            "j": 2,
+            "logo": "Logo/RCL.png",
+            "pos": 1,
+            "pts": 9
+        },
+        {
+            "diff": "+18",
+            "equipe": "US Bouscataise Rugby",
+            "j": 2,
+            "logo": "Logo/Le Bouscat.jpeg",
+            "pos": 2,
+            "pts": 8
+        },
+        {
+            "diff": "+31",
+            "equipe": "Royan Saujon Rugby",
+            "j": 2,
+            "logo": "Logo/Royan Saujon Rugby.jpg",
+            "pos": 3,
+            "pts": 6
+        },
+        {
+            "diff": "+8",
+            "equipe": "Bordeaux EC",
+            "j": 2,
+            "logo": "Logo/Logo_Principale.jpeg",
+            "pos": 4,
+            "pts": 5
+        },
+        {
+            "diff": "+1",
+            "equipe": "RC Cestadais",
+            "j": 2,
+            "logo": "Logo/Cestadais.png",
+            "pos": 5,
+            "pts": 5
+        },
+        {
+            "diff": "-15",
+            "equipe": "Rugby Club de la Pimpine",
+            "j": 2,
+            "logo": "Logo/Pimpine.png",
+            "pos": 6,
+            "pts": 4
+        },
+        {
+            "diff": "+1",
+            "equipe": "RA C Angerien",
+            "j": 2,
+            "logo": "Logo/angerien.jpg",
+            "pos": 7,
+            "pts": 4
+        },
+        {
+            "diff": "-10",
+            "equipe": "Sporting Club Rhetais",
+            "j": 2,
+            "logo": "Logo/rhetais.png",
+            "pos": 8,
+            "pts": 4
+        },
+        {
+            "diff": "-35",
+            "equipe": "RC Nieuil l'Espoir",
+            "j": 2,
+            "logo": "Logo/nieuil L'espoir.jpeg",
+            "pos": 9,
+            "pts": 1
+        },
+        {
+            "diff": "-27",
+            "equipe": "Pays Médoc Rugby",
+            "j": 2,
+            "logo": "Logo/Pays_Médoc_Rugby_(logo).svg",
+            "pos": 10,
+            "pts": 0
+        }
+    ]
 }
