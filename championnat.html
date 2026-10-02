@@ -81,13 +81,12 @@
 
                 <div class="match-list">
                     <!-- Match Passé -->
-                    <div class="match-card past-match">
+                    <!-- Match Passé Dynamique -->
+                    <div class="match-card past-match" id="past-match-container">
                         <div class="match-date">Match précédent</div>
-                        <div class="match-teams">Bordeaux EC <span class="match-score lose">33 - 37</span> US
-                            Bouscataise</div>
+                        <div class="match-teams" id="past-match-teams">Bordeaux EC <span class="match-score lose">33 - 37</span> US Bouscataise</div>
                         <div class="match-actions">
-                            <button class="btn-sm btn-outline" onclick="window.location.href='#'">Lire le
-                                résumé</button>
+                            <button class="btn-sm btn-outline" onclick="showSummary()">Lire le résumé</button>
                         </div>
                     </div>
 
@@ -166,6 +165,17 @@
 
     </main>
 
+    <!-- Modal pour le résumé de match -->
+    <div id="summary-modal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center;">
+        <div class="modal-content" style="background: var(--bg-darker); padding: 30px; border-radius: 10px; border: 1px solid var(--primary-gold); max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto; position: relative;">
+            <button onclick="closeSummary()" style="position: absolute; top: 15px; right: 15px; background: transparent; border: none; color: white; font-size: 24px; cursor: pointer;">&times;</button>
+            <h2 style="color: var(--primary-gold); margin-top: 0; font-family: 'Oswald', sans-serif;">RÉSUMÉ DU MATCH</h2>
+            <div id="summary-content" style="font-size: 16px; line-height: 1.6; color: white; font-family: 'Inter', sans-serif; white-space: pre-wrap;">
+                <!-- Rempli par JS -->
+            </div>
+        </div>
+    </div>
+
     <!-- Scripts -->
     <script type="importmap">
         {
@@ -179,11 +189,13 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/ScrollTrigger.min.js"></script>
     <script type="module" src="app.js?v=3"></script>
     <script>
-        // Dynamisation du classement
+        let currentSummary = "Aucun résumé disponible pour ce match.";
+
         document.addEventListener('DOMContentLoaded', () => {
             fetch('/api/data')
                 .then(res => res.json())
                 .then(data => {
+                    // Dynamisation du classement
                     if(data.ranking) {
                         const tbody = document.getElementById('public-ranking-body');
                         tbody.innerHTML = '';
@@ -201,9 +213,43 @@
                             `;
                         });
                     }
+
+                    // Dynamisation du dernier match
+                    if(data.last_match) {
+                        const lm = data.last_match;
+                        let scoreClass = 'lose';
+                        if(lm.score_home > lm.score_away) scoreClass = 'win';
+                        else if(lm.score_home === lm.score_away) scoreClass = 'draw';
+                        
+                        document.getElementById('past-match-teams').innerHTML = `
+                            ${lm.team_home} <span class="match-score ${scoreClass}">${lm.score_home} - ${lm.score_away}</span> ${lm.team_away}
+                        `;
+
+                        if (lm.summary) {
+                            // Convertir le markdown très basique (**texte** en <strong>texte</strong>)
+                            currentSummary = lm.summary.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                        }
+                    }
                 })
-                .catch(err => console.error("Erreur chargement classement:", err));
+                .catch(err => console.error("Erreur chargement données:", err));
         });
+
+        window.showSummary = function() {
+            document.getElementById('summary-content').innerHTML = currentSummary;
+            document.getElementById('summary-modal').style.display = 'flex';
+        };
+
+        window.closeSummary = function() {
+            document.getElementById('summary-modal').style.display = 'none';
+        };
+        
+        // Fermer le modal en cliquant à l'extérieur
+        window.onclick = function(event) {
+            const modal = document.getElementById('summary-modal');
+            if (event.target == modal) {
+                closeSummary();
+            }
+        };
     </script>
 </body>
 </html>
