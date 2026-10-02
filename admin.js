@@ -150,11 +150,20 @@ document.addEventListener('DOMContentLoaded', () => {
         carpoolList.innerHTML = '';
         if(!siteData.carpools) siteData.carpools = [];
         siteData.carpools.forEach((c, idx) => {
+            let resHtml = '';
+            if(c.reservations && c.reservations.length > 0) {
+                resHtml = `<ul style="margin-top: 5px; padding-left: 20px; color: #555;">`;
+                c.reservations.forEach(r => {
+                    resHtml += `<li><strong>${r.name}</strong> (${r.contact})</li>`;
+                });
+                resHtml += `</ul>`;
+            }
             carpoolList.innerHTML += `
                 <div style="border-bottom:1px solid #ccc; margin-bottom:10px; padding-bottom:10px; font-size: 14px;">
                     <strong>${c.route}</strong> (${c.date}) - <em>${c.type === 'offer' ? 'Offre' : 'Recherche'}</em> par ${c.name}
                     <button class="btn-join" style="padding:2px 10px; font-size:12px; background:red; margin-left:10px;" onclick="window.removeCarpool(${idx})">Supprimer</button>
-                    <br><span style="opacity:0.7">Contact: ${c.contact} | Places: ${c.seats}</span>
+                    <br><span style="opacity:0.7">Contact: ${c.contact} | Places restantes: ${c.seats}</span>
+                    ${resHtml}
                 </div>
             `;
         });

@@ -145,11 +145,20 @@
                     const carpoolCont = document.getElementById('public-carpool-container');
                     if(data.carpools && data.carpools.length > 0) {
                         carpoolCont.innerHTML = '';
-                        data.carpools.forEach(cp => {
+                        data.carpools.forEach((cp, idx) => {
                             const isOffer = cp.type === 'offer';
                             const className = isOffer ? 'carpool-offer' : 'carpool-request';
-                            const actionBtn = isOffer ? `<button class="btn-sm btn-primary" onclick="alert('Contactez : ${cp.contact}')">Réserver</button>` : `<button class="btn-sm btn-outline" onclick="alert('Contactez : ${cp.contact}')">Proposer</button>`;
                             const userLabel = isOffer ? 'Proposé par' : 'Recherche par';
+                            const seatsAvailable = parseInt(cp.seats, 10);
+                            
+                            let actionBtn = '';
+                            if(seatsAvailable > 0) {
+                                actionBtn = isOffer 
+                                    ? `<button class="btn-sm btn-primary" onclick="window.reserveCarpool(${idx})">Réserver</button>` 
+                                    : `<button class="btn-sm btn-outline" onclick="window.reserveCarpool(${idx})">Proposer</button>`;
+                            } else {
+                                actionBtn = `<button class="btn-sm" style="background:gray; cursor:not-allowed;" disabled>Complet</button>`;
+                            }
                             
                             carpoolCont.innerHTML += `
                                 <div class="${className}">
@@ -167,6 +176,32 @@
                 })
                 .catch(err => console.error("Erreur chargement données:", err));
         });
+        
+        window.reserveCarpool = function(idx) {
+            const name = prompt("Votre Nom / Prénom :");
+            if(!name) return;
+            const contact = prompt("Votre Contact (Email ou Téléphone) :");
+            if(!contact) return;
+            
+            fetch(`/api/carpool/reserve/${idx}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({name, contact})
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.success) {
+                    alert("Votre réservation a bien été prise en compte !");
+                    location.reload(); // Recharger pour mettre à jour les places
+                } else {
+                    alert("Erreur: " + data.error);
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert("Erreur réseau");
+            });
+        };
     </script>
 </body>
 </html>

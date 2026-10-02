@@ -89,6 +89,42 @@ def save_carpool():
         log_error(f"Error saving carpool: {str(e)}")
         return jsonify({"error": "Failed to save carpool"}), 500
 
+@app.route('/api/carpool/reserve/<int:idx>', methods=['POST'])
+def reserve_carpool(idx):
+    try:
+        req_data = request.json
+        if not os.path.exists(DATA_FILE):
+            return jsonify({"error": "No data file"}), 500
+            
+        with open(DATA_FILE, 'r', encoding='utf-8') as f:
+            site_data = json.load(f)
+            
+        if 'carpools' not in site_data or idx < 0 or idx >= len(site_data['carpools']):
+            return jsonify({"error": "Invalid carpool index"}), 400
+            
+        carpool = site_data['carpools'][idx]
+        seats = int(carpool.get('seats', 0))
+        
+        if seats <= 0:
+            return jsonify({"error": "Complet"}), 400
+            
+        if 'reservations' not in carpool:
+            carpool['reservations'] = []
+            
+        carpool['reservations'].append({
+            "name": req_data.get('name'),
+            "contact": req_data.get('contact')
+        })
+        carpool['seats'] = seats - 1
+        
+        with open(DATA_FILE, 'w', encoding='utf-8') as f:
+            json.dump(site_data, f, ensure_ascii=False, indent=4)
+            
+        return jsonify({"success": True})
+    except Exception as e:
+        log_error(f"Error reserving carpool: {str(e)}")
+        return jsonify({"error": "Failed to reserve carpool"}), 500
+
 @app.route('/api/data', methods=['POST'])
 def save_data():
     if not session.get('admin_logged_in'):
