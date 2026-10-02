@@ -1,0 +1,6 @@
+[
+    {
+        "email": "admin@bec.fr",
+        "password_hash": "scrypt:32768:8:1$bOnU1ZMwifiNcD3z$57d45e5f271108c2a285a2fb5a0e0fb50de5a43f99f5147b8d78e2342eb793879d22a2d46a289be7c47205ccc8d2f6b5672de8a00641186e4682247b82ab2cd5"
+    }
+]
