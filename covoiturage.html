@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bourse au Covoiturage - BEC Rugby</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="style.css?v=12">
+    <link rel="stylesheet" href="championnat.css?v=2">
+    <link rel="stylesheet" href="vie-du-club.css?v=1">
+</head>
+<body>
+    <div id="bg-container"></div>
+    <canvas id="canvas3d"></canvas>
+    
+    <header class="main-header">
+        <div class="logo">
+            <a href="index.html"><img src="Logo/Logo_Principale.jpeg" alt="Logo BEC Rugby" class="header-logo"></a>
+        </div>
+        <nav class="nav-links">
+            <a href="championnat.html">SPORTIF</a> <span class="sep">|</span>
+            <a href="vie-du-club.html">VIE DU CLUB</a> <span class="sep">|</span>
+            <a href="https://app.grinta.eu/bec-rugby/adult/official" target="_blank" rel="noopener noreferrer">BOUTIQUE</a> <span class="sep">|</span>
+            <a href="support.html">SUPPORT</a>
+        </nav>
+        <div class="header-cta">
+            <button class="btn-join" onclick="window.location.href='https://www.helloasso.com/associations/bec-rugby'">REJOINDRE</button>
+            <span class="hello-asso">HelloAsso</span>
+        </div>
+    </header>
+
+    <main class="page-container">
+        <div class="page-header">
+            <h1 class="page-title">COVOITURAGE</h1>
+            <p class="page-subtitle">Publier une annonce (Offre ou Demande)</p>
+        </div>
+
+        <section class="club-section" style="max-width: 600px; margin: 0 auto;">
+            <div class="content-box">
+                <form id="carpool-form" style="display: flex; flex-direction: column; gap: 15px; text-align: left;">
+                    <div>
+                        <label>Nom / Prénom / Surnom</label>
+                        <input type="text" id="cp-name" required style="width: 100%; padding: 10px; font-family: inherit;">
+                    </div>
+                    <div>
+                        <label>Type d'annonce</label>
+                        <select id="cp-type" required style="width: 100%; padding: 10px; font-family: inherit;">
+                            <option value="offer">Je propose des places</option>
+                            <option value="request">Je cherche une place</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Trajet (De ➔ Vers)</label>
+                        <input type="text" id="cp-route" placeholder="Ex: Bordeaux Centre ➔ Stade de Cadaujac" required style="width: 100%; padding: 10px; font-family: inherit;">
+                    </div>
+                    <div>
+                        <label>Date et Heure</label>
+                        <input type="text" id="cp-date" placeholder="Ex: Samedi 14h00" required style="width: 100%; padding: 10px; font-family: inherit;">
+                    </div>
+                    <div>
+                        <label>Nombre de places</label>
+                        <input type="number" id="cp-seats" min="1" max="8" value="1" required style="width: 100%; padding: 10px; font-family: inherit;">
+                    </div>
+                    <div>
+                        <label>Contact (Email ou Téléphone)</label>
+                        <input type="text" id="cp-contact" required style="width: 100%; padding: 10px; font-family: inherit;">
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 20px;">
+                        <button type="submit" class="btn-huge btn-championnat">PUBLIER MON ANNONCE</button>
+                    </div>
+                </form>
+                <div id="cp-success" style="display: none; color: green; font-weight: bold; text-align: center; margin-top: 20px;">
+                    Votre annonce a bien été publiée ! <br>
+                    <a href="vie-du-club.html" style="color: var(--primary-burgundy); text-decoration: underline;">Retour à la Vie du Club</a>
+                </div>
+            </div>
+        </section>
+        
+        <section class="page-section spacer-section"></section>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/ScrollTrigger.min.js"></script>
+    <script type="module" src="app.js?v=3"></script>
+    <script>
+        document.getElementById('carpool-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const payload = {
+                name: document.getElementById('cp-name').value,
+                type: document.getElementById('cp-type').value,
+                route: document.getElementById('cp-route').value,
+                date: document.getElementById('cp-date').value,
+                seats: document.getElementById('cp-seats').value,
+                contact: document.getElementById('cp-contact').value
+            };
+
+            fetch('/api/carpool', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.success) {
+                    document.getElementById('carpool-form').style.display = 'none';
+                    document.getElementById('cp-success').style.display = 'block';
+                } else {
+                    alert('Erreur lors de la publication : ' + data.error);
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert('Erreur réseau');
+            });
+        });
+    </script>
+</body>
+</html>

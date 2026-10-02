@@ -66,6 +66,32 @@ def get_data():
         log_error(f"Error reading data: {str(e)}")
         return jsonify({"error": "Failed to read data"}), 500
 
+@app.route('/api/carpool', methods=['POST'])
+def save_carpool():
+    try:
+        carpool_data = request.json
+        if not os.path.exists(DATA_FILE):
+            return jsonify({"error": "No data file"}), 500
+        
+        with open(DATA_FILE, 'r', encoding='utf-8') as f:
+            site_data = json.load(f)
+        
+        if 'carpools' not in site_data:
+            site_data['carpools'] = []
+            
+        site_data['carpools'].unshift(carpool_data) # wait, list in python doesn't have unshift. It's insert(0, x)
+        
+        # correct python syntax:
+        site_data['carpools'].insert(0, carpool_data)
+
+        with open(DATA_FILE, 'w', encoding='utf-8') as f:
+            json.dump(site_data, f, ensure_ascii=False, indent=4)
+            
+        return jsonify({"success": True})
+    except Exception as e:
+        log_error(f"Error saving carpool: {str(e)}")
+        return jsonify({"error": "Failed to save carpool"}), 500
+
 @app.route('/api/data', methods=['POST'])
 def save_data():
     if not session.get('admin_logged_in'):

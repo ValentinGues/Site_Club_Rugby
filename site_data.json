@@ -4,18 +4,25 @@
         "logo_home": "Logo/Logo_Principale.jpeg",
         "score_away": 37,
         "score_home": 33,
+        "summary": "",
         "team_away": "US BOUSCATAISE",
         "team_home": "BEC",
-        "veo_link": "https://live.veo.co/matches/640ec5d0-aa3a-4e3c-8e9d-502acb522c24@1790509630234",
-        "summary": ""
+        "veo_link": "https://live.veo.co/matches/640ec5d0-aa3a-4e3c-8e9d-502acb522c24@1790509630234"
     },
     "news": [
         {
-            "title": "Entrainement ce soir",
+            "title": "LA MAQUETTE DU SITE EST DISPO",
+            "date": "12 OCTOBRE 2026",
+            "content": "TEst",
+            "image": "uploads/Gemini_Generated_Image_laefzllaefzllaef.jpeg"
+        },
+        {
+            "content": "Entrainement ce soir !!!",
             "date": "02 Octobre 2026",
-            "content": "Entrainement ce soir !!!"
+            "title": "Entrainement ce soir"
         }
     ],
+    "photos": [],
     "ranking": [
         {
             "diff": "+28",
@@ -97,6 +104,5 @@
             "pos": 10,
             "pts": 0
         }
-    ],
-    "photos": []
+    ]
 }

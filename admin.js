@@ -111,6 +111,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Remplir Photos
         renderPhotosAdmin();
+        
+        // Remplir Covoiturage
+        renderCarpoolsAdmin();
     }
 
     function renderNewsAdmin() {
@@ -141,6 +144,22 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    function renderCarpoolsAdmin() {
+        const carpoolList = document.getElementById('admin-carpool-list');
+        if(!carpoolList) return;
+        carpoolList.innerHTML = '';
+        if(!siteData.carpools) siteData.carpools = [];
+        siteData.carpools.forEach((c, idx) => {
+            carpoolList.innerHTML += `
+                <div style="border-bottom:1px solid #ccc; margin-bottom:10px; padding-bottom:10px; font-size: 14px;">
+                    <strong>${c.route}</strong> (${c.date}) - <em>${c.type === 'offer' ? 'Offre' : 'Recherche'}</em> par ${c.name}
+                    <button class="btn-join" style="padding:2px 10px; font-size:12px; background:red; margin-left:10px;" onclick="window.removeCarpool(${idx})">Supprimer</button>
+                    <br><span style="opacity:0.7">Contact: ${c.contact} | Places: ${c.seats}</span>
+                </div>
+            `;
+        });
+    }
+
     window.removeNews = function(idx) {
         siteData.news.splice(idx, 1);
         renderNewsAdmin();
@@ -149,6 +168,11 @@ document.addEventListener('DOMContentLoaded', () => {
     window.removePhoto = function(idx) {
         siteData.photos.splice(idx, 1);
         renderPhotosAdmin();
+    };
+
+    window.removeCarpool = function(idx) {
+        siteData.carpools.splice(idx, 1);
+        renderCarpoolsAdmin();
     };
 
     document.getElementById('btn-add-news').addEventListener('click', () => {

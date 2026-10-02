@@ -79,24 +79,11 @@
         <!-- Section Covoiturage -->
         <section class="club-section carpool-section">
             <h2 class="section-title">BOURSE AU COVOITURAGE</h2>
-            <div class="content-box carpool-board">
-                <div class="carpool-offer">
-                    <div>
-                        <div class="route">Bordeaux Centre ➔ Stade de Cadaujac</div>
-                        <div class="details">Proposé par : <strong>Famille Dupont</strong> | Places : <strong>3</strong> | Départ : Sam 14h00</div>
-                    </div>
-                    <button class="btn-sm btn-primary" onclick="window.location.href='#'">Réserver</button>
-                </div>
-                <div class="carpool-request">
-                    <div>
-                        <div class="route">Pessac ➔ Stade Chaban-Delmas (Match U12)</div>
-                        <div class="details">Recherche par : <strong>Lucas (M12)</strong> | Places : <strong>1</strong> | Dimanche 9h00</div>
-                    </div>
-                    <button class="btn-sm btn-outline" onclick="window.location.href='#'">Proposer une place</button>
-                </div>
+            <div class="content-box carpool-board" id="public-carpool-container">
+                <div style="opacity: 0.7; text-align: center;">Chargement des annonces...</div>
             </div>
             <div style="text-align: center; margin-top: 30px;">
-                <button class="btn-huge btn-championnat" style="font-size: 20px; padding: 15px 30px;" onclick="window.location.href='#'">Publier une annonce</button>
+                <button class="btn-huge btn-championnat" style="font-size: 20px; padding: 15px 30px;" onclick="window.location.href='covoiturage.html'">Publier une annonce</button>
             </div>
         </section>
 
@@ -153,6 +140,29 @@
                                 </a>
                             `;
                         });
+                    }
+                    // Covoiturage
+                    const carpoolCont = document.getElementById('public-carpool-container');
+                    if(data.carpools && data.carpools.length > 0) {
+                        carpoolCont.innerHTML = '';
+                        data.carpools.forEach(cp => {
+                            const isOffer = cp.type === 'offer';
+                            const className = isOffer ? 'carpool-offer' : 'carpool-request';
+                            const actionBtn = isOffer ? `<button class="btn-sm btn-primary" onclick="alert('Contactez : ${cp.contact}')">Réserver</button>` : `<button class="btn-sm btn-outline" onclick="alert('Contactez : ${cp.contact}')">Proposer</button>`;
+                            const userLabel = isOffer ? 'Proposé par' : 'Recherche par';
+                            
+                            carpoolCont.innerHTML += `
+                                <div class="${className}">
+                                    <div>
+                                        <div class="route">${cp.route}</div>
+                                        <div class="details">${userLabel} : <strong>${cp.name}</strong> | Places : <strong>${cp.seats}</strong> | Départ : ${cp.date}</div>
+                                    </div>
+                                    ${actionBtn}
+                                </div>
+                            `;
+                        });
+                    } else {
+                        carpoolCont.innerHTML = '<div style="opacity: 0.7; text-align: center;">Aucune annonce pour le moment.</div>';
                     }
                 })
                 .catch(err => console.error("Erreur chargement données:", err));
