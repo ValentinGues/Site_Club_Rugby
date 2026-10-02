@@ -47,18 +47,10 @@
         <section class="page-section hero-section">
             <div class="score-widget">
                 <div class="match-info">DERNIER MATCH | RÉGIONALE 1</div>
-                <div class="score-details">
-                    <div class="team">
-                        <img src="Logo/Logo_Principale.jpeg" alt="Logo BEC" class="team-logo-img">
-                        <span class="team-name">BEC<br>RUGBY</span>
-                    </div>
-                    <div class="score" style="color: #ff4c4c;">33 - 37</div>
-                    <div class="team">
-                        <span class="team-name" style="text-align: right; margin-right: 15px;">US<br>BOUSCATAISE</span>
-                        <img src="Logo/Le%20Bouscat.jpeg" alt="Logo USB" class="team-logo-img">
-                    </div>
+                <div class="score-details" id="live-score-container" style="min-height: 80px; display: flex; align-items: center; justify-content: center;">
+                    <div style="opacity: 0.7;">Chargement du score...</div>
                 </div>
-                <button class="btn-live" onclick="window.location.href='#veo'">REGARDER LE LIVE VEO</button>
+                <button class="btn-live" id="btn-veo" onclick="window.location.href='#'">REGARDER LE LIVE VEO</button>
             </div>
 
             <h1 class="main-title">BEC, 130 ans, éternelle</h1>
@@ -111,6 +103,29 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/ScrollTrigger.min.js"></script>
     <script type="module" src="app.js?v=3"></script>
+    <script>
+        // Dynamisation de l'accueil
+        document.addEventListener('DOMContentLoaded', () => {
+            fetch('/api/data')
+                .then(res => res.json())
+                .then(data => {
+                    if(data.last_match) {
+                        document.getElementById('live-score-container').innerHTML = `
+                            <div class="team">
+                                <img src="${data.last_match.logo_home}" alt="Logo" class="team-logo-img">
+                                <span class="team-name" style="text-transform: uppercase;">${data.last_match.team_home.replace(' ', '<br>')}</span>
+                            </div>
+                            <div class="score" style="color: #ff4c4c;">${data.last_match.score_home} - ${data.last_match.score_away}</div>
+                            <div class="team">
+                                <span class="team-name" style="text-align: right; margin-right: 15px; text-transform: uppercase;">${data.last_match.team_away.replace(' ', '<br>')}</span>
+                                <img src="${data.last_match.logo_away}" alt="Logo" class="team-logo-img">
+                            </div>
+                        `;
+                        document.getElementById('btn-veo').onclick = () => window.location.href = data.last_match.veo_link;
+                    }
+                })
+                .catch(err => console.error("Erreur chargement données:", err));
+        });
+    </script>
 </body>
-
 </html>

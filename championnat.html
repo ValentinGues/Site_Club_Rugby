@@ -67,87 +67,8 @@
                             <th>Diff</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        <tr>
-                            <td>1</td>
-                            <td><img src="Logo/RCL.png" alt="RCL" class="club-logo-sm" onerror="this.style.display='none'"></td>
-                            <td>Rugby Club Libournais</td>
-                            <td>9</td>
-                            <td>2</td>
-                            <td>+28</td>
-                        </tr>
-                        <tr>
-                            <td>2</td>
-                            <td><img src="Logo/Le%20Bouscat.jpeg" alt="USB" class="club-logo-sm" onerror="this.style.display='none'"></td>
-                            <td>US Bouscataise Rugby</td>
-                            <td>8</td>
-                            <td>2</td>
-                            <td>+18</td>
-                        </tr>
-                        <tr>
-                            <td>3</td>
-                            <td><img src="Logo/Royan%20Saujon%20Rugby.jpg" alt="RSR" class="club-logo-sm" onerror="this.style.display='none'"></td>
-                            <td>Royan Saujon Rugby</td>
-                            <td>6</td>
-                            <td>2</td>
-                            <td>+31</td>
-                        </tr>
-                        <tr class="highlight">
-                            <td>4</td>
-                            <td><img src="Logo/Logo_Principale.jpeg" alt="BEC" class="club-logo-sm" onerror="this.style.display='none'"></td>
-                            <td><strong>Bordeaux EC</strong></td>
-                            <td>5</td>
-                            <td>2</td>
-                            <td>+8</td>
-                        </tr>
-                        <tr>
-                            <td>5</td>
-                            <td><img src="Logo/Cestadais.png" alt="RCC" class="club-logo-sm" onerror="this.style.display='none'"></td>
-                            <td>RC Cestadais</td>
-                            <td>5</td>
-                            <td>2</td>
-                            <td>+1</td>
-                        </tr>
-                        <tr>
-                            <td>6</td>
-                            <td><img src="Logo/Pimpine.png" alt="RCP" class="club-logo-sm" onerror="this.style.display='none'"></td>
-                            <td>Rugby Club de la Pimpine</td>
-                            <td>4</td>
-                            <td>2</td>
-                            <td>-15</td>
-                        </tr>
-                        <tr>
-                            <td>7</td>
-                            <td><img src="Logo/angerien.jpg" alt="RACA" class="club-logo-sm" onerror="this.style.display='none'"></td>
-                            <td>RA C Angerien</td>
-                            <td>4</td>
-                            <td>2</td>
-                            <td>+1</td>
-                        </tr>
-                        <tr>
-                            <td>8</td>
-                            <td><img src="Logo/rhetais.png" alt="SCR" class="club-logo-sm" onerror="this.style.display='none'"></td>
-                            <td>Sporting Club Rhetais</td>
-                            <td>4</td>
-                            <td>2</td>
-                            <td>-10</td>
-                        </tr>
-                        <tr>
-                            <td>9</td>
-                            <td><img src="Logo/nieuil%20L'espoir.jpeg" alt="RCN" class="club-logo-sm" onerror="this.style.display='none'"></td>
-                            <td>RC Nieuil l'Espoir</td>
-                            <td>1</td>
-                            <td>2</td>
-                            <td>-35</td>
-                        </tr>
-                        <tr>
-                            <td>10</td>
-                            <td><img src="Logo/Pays_Médoc_Rugby_(logo).svg" alt="PMR" class="club-logo-sm" onerror="this.style.display='none'"></td>
-                            <td>Pays Médoc Rugby</td>
-                            <td>0</td>
-                            <td>2</td>
-                            <td>-27</td>
-                        </tr>
+                    <tbody id="public-ranking-body">
+                        <!-- Rempli par JavaScript -->
                     </tbody>
                 </table>
 
@@ -257,6 +178,32 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/ScrollTrigger.min.js"></script>
     <script type="module" src="app.js?v=3"></script>
+    <script>
+        // Dynamisation du classement
+        document.addEventListener('DOMContentLoaded', () => {
+            fetch('/api/data')
+                .then(res => res.json())
+                .then(data => {
+                    if(data.ranking) {
+                        const tbody = document.getElementById('public-ranking-body');
+                        tbody.innerHTML = '';
+                        data.ranking.forEach(team => {
+                            const isBec = team.equipe.includes("Bordeaux EC") || team.equipe === "BEC";
+                            tbody.innerHTML += `
+                                <tr class="${isBec ? 'highlight' : ''}">
+                                    <td>${team.pos}</td>
+                                    <td><img src="${team.logo}" alt="Logo" class="club-logo-sm" onerror="this.style.display='none'"></td>
+                                    <td>${isBec ? '<strong>' + team.equipe + '</strong>' : team.equipe}</td>
+                                    <td>${team.pts}</td>
+                                    <td>${team.j}</td>
+                                    <td>${team.diff}</td>
+                                </tr>
+                            `;
+                        });
+                    }
+                })
+                .catch(err => console.error("Erreur chargement classement:", err));
+        });
+    </script>
 </body>
-
 </html>

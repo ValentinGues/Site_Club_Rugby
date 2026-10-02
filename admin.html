@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administration - BEC Rugby</title>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+    <div id="bg-container" style="background-image: url('Fond.jpg'); background-size: cover; filter: brightness(0.4);"></div>
+
+    <div class="admin-wrapper">
+        <!-- Connexion -->
+        <div id="login-section" class="glass-panel admin-panel">
+            <h2>Connexion Administrateur</h2>
+            <form id="login-form">
+                <input type="email" id="email" placeholder="Adresse email" required>
+                <input type="password" id="password" placeholder="Mot de passe" required>
+                <button type="submit" class="btn-join">Se connecter</button>
+                <div id="login-error" class="error-msg"></div>
+            </form>
+        </div>
+
+        <!-- Tableau de bord -->
+        <div id="dashboard-section" class="glass-panel admin-panel" style="display: none; max-width: 900px;">
+            <div class="dashboard-header">
+                <h2>Tableau de Bord - BEC Rugby</h2>
+                <button id="logout-btn" class="btn-join" style="background-color: #ff4c4c;">Déconnexion</button>
+            </div>
+
+            <div class="admin-tabs">
+                <button class="tab-btn active" data-target="tab-score">Score & Match</button>
+                <button class="tab-btn" data-target="tab-ranking">Classement</button>
+                <button class="tab-btn" data-target="tab-news">Actualités</button>
+                <button class="tab-btn" data-target="tab-photos">Albums Photos</button>
+            </div>
+
+            <div class="tab-content active" id="tab-score">
+                <h3>Dernier Match</h3>
+                <div class="form-group">
+                    <label>Équipe Domicile</label>
+                    <input type="text" id="score-team-home">
+                    <label>Logo (chemin ou lien)</label>
+                    <input type="text" id="score-logo-home">
+                    <label>Score Domicile</label>
+                    <input type="number" id="score-home-val">
+                </div>
+                <div class="form-group">
+                    <label>Équipe Extérieur</label>
+                    <input type="text" id="score-team-away">
+                    <label>Logo (chemin ou lien)</label>
+                    <input type="text" id="score-logo-away">
+                    <label>Score Extérieur</label>
+                    <input type="number" id="score-away-val">
+                </div>
+                <div class="form-group">
+                    <label>Lien VEO (Live/Replay)</label>
+                    <input type="text" id="score-veo-link">
+                </div>
+            </div>
+
+            <div class="tab-content" id="tab-ranking">
+                <h3>Classement Régionale 1</h3>
+                <p style="font-size: 14px; opacity: 0.8;">Modifiez les points et matchs joués. Les lignes seront sauvegardées dans cet ordre.</p>
+                <table class="ranking-table" style="width: 100%; margin-top: 15px;">
+                    <thead>
+                        <tr>
+                            <th>Pos</th>
+                            <th>Équipe</th>
+                            <th>Pts</th>
+                            <th>J</th>
+                            <th>Diff</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-ranking-body">
+                        <!-- Rempli par JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="tab-content" id="tab-news">
+                <h3>Actualités du club</h3>
+                <p>Fonctionnalité d'ajout d'actualités à venir (bientôt disponible).</p>
+            </div>
+
+            <div class="tab-content" id="tab-photos">
+                <h3>Albums Photos</h3>
+                <p>Fonctionnalité d'ajout d'albums à venir (bientôt disponible).</p>
+            </div>
+
+            <div class="dashboard-actions" style="margin-top: 30px; text-align: center;">
+                <button id="save-data-btn" class="btn-join" style="padding: 10px 40px; font-size: 18px;">Sauvegarder toutes les modifications</button>
+                <div id="save-msg" style="margin-top: 10px; font-weight: bold;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+</html>

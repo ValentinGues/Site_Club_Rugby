@@ -1,0 +1,116 @@
+.admin-wrapper {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.admin-panel {
+    background: rgba(246, 240, 230, 0.95);
+    width: 100%;
+    max-width: 400px;
+    padding: 30px;
+    border-radius: 10px;
+}
+
+.admin-panel h2 {
+    color: var(--primary-burgundy);
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+#login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+#login-form input {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-family: var(--font-body);
+}
+
+.error-msg {
+    color: #ff4c4c;
+    text-align: center;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid var(--primary-burgundy);
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+}
+
+.admin-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 10px;
+}
+
+.tab-btn {
+    background: none;
+    border: none;
+    font-family: var(--font-heading);
+    font-size: 16px;
+    cursor: pointer;
+    color: var(--text-dark);
+    opacity: 0.6;
+    padding: 5px 10px;
+}
+
+.tab-btn.active {
+    opacity: 1;
+    font-weight: bold;
+    color: var(--primary-burgundy);
+    border-bottom: 3px solid var(--primary-burgundy);
+}
+
+.tab-content {
+    display: none;
+}
+.tab-content.active {
+    display: block;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 15px;
+    background: rgba(0,0,0,0.05);
+    padding: 15px;
+    border-radius: 8px;
+}
+
+.form-group label {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.form-group input {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.ranking-table input {
+    width: 60px;
+    padding: 5px;
+    text-align: center;
+}
+.ranking-table input.txt-input {
+    width: 150px;
+    text-align: left;
+}
