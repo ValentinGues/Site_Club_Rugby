@@ -15,6 +15,7 @@
 </head>
 <body>
     <div id="bg-container"></div>
+    <canvas id="canvas3d"></canvas>
     
     <header class="main-header">
         <div class="logo">
@@ -27,7 +28,7 @@
             <a href="support.html">SUPPORT</a>
         </nav>
         <div class="header-cta">
-            <button class="btn-join">REJOINDRE</button>
+            <button class="btn-join" onclick="window.location.href='https://www.helloasso.com/associations/bec-rugby'">REJOINDRE</button>
             <span class="hello-asso">HelloAsso</span>
         </div>
     </header>
@@ -83,27 +84,39 @@
                         <div class="route">Bordeaux Centre ➔ Stade de Cadaujac</div>
                         <div class="details">Proposé par : <strong>Famille Dupont</strong> | Places : <strong>3</strong> | Départ : Sam 14h00</div>
                     </div>
-                    <button class="btn-sm btn-primary">Réserver</button>
+                    <button class="btn-sm btn-primary" onclick="window.location.href='#'">Réserver</button>
                 </div>
                 <div class="carpool-request">
                     <div>
                         <div class="route">Pessac ➔ Stade Chaban-Delmas (Match U12)</div>
                         <div class="details">Recherche par : <strong>Lucas (M12)</strong> | Places : <strong>1</strong> | Dimanche 9h00</div>
                     </div>
-                    <button class="btn-sm btn-outline">Proposer une place</button>
+                    <button class="btn-sm btn-outline" onclick="window.location.href='#'">Proposer une place</button>
                 </div>
             </div>
             <div style="text-align: center; margin-top: 30px;">
-                <button class="btn-huge btn-championnat" style="font-size: 20px; padding: 15px 30px;">Publier une annonce</button>
+                <button class="btn-huge btn-championnat" style="font-size: 20px; padding: 15px 30px;" onclick="window.location.href='#'">Publier une annonce</button>
             </div>
         </section>
 
         <!-- Section Adhésion -->
         <section class="club-section join-section" style="text-align: center; padding: 40px 0 80px;">
             <h2 class="section-title" style="margin-bottom: 20px;">ENVIE DE FAIRE PARTIE DE LA FAMILLE BEC ?</h2>
-            <button class="btn-huge btn-adhesion">NOUS REJOINDRE MAINTENANT</button>
+            <button class="btn-huge btn-adhesion" onclick="window.location.href='https://www.helloasso.com/associations/bec-rugby'">NOUS REJOINDRE MAINTENANT</button>
         </section>
 
     </main>
+    <!-- Scripts -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/ScrollTrigger.min.js"></script>
+    <script type="module" src="app.js?v=3"></script>
 </body>
 </html>

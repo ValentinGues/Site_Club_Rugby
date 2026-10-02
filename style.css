@@ -36,38 +36,42 @@ body {
 /* Header Navigation */
 .main-header {
     position: fixed;
-    top: 15px;
+    top: 0;
     left: 50%;
     transform: translateX(-50%);
-    width: 90%;
-    max-width: 1000px;
+    width: max-content;
     background-color: var(--primary-burgundy);
     border: 3px solid var(--cream);
-    border-radius: 12px;
+    border-top: none;
+    border-radius: 0 0 30px 30px;
     display: flex;
     justify-content: space-between;
+    gap: 25px;
     align-items: center;
-    padding: 10px 25px;
+    padding: 5px 25px;
     z-index: 100;
+    box-sizing: border-box;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
 }
 
 .logo { display: flex; align-items: center; }
-.header-logo { height: 60px; border-radius: 5px; object-fit: contain; }
+.header-logo { height: 40px; border-radius: 5px; object-fit: contain; }
 
-.nav-links { display: flex; gap: 15px; align-items: center; font-family: var(--font-heading); font-size: 20px; }
-.nav-links a { color: var(--cream-light); text-decoration: none; transition: opacity 0.3s; letter-spacing: 1px; }
+.nav-links { display: flex; gap: 15px; align-items: center; font-family: var(--font-heading); font-size: 16px; }
+.nav-links a { color: var(--cream-light); text-decoration: none; transition: opacity 0.3s, text-decoration 0.3s; letter-spacing: 1px; }
 .nav-links a:hover { opacity: 0.7; }
+.nav-links a.active { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; font-weight: 700; color: #fff; }
 .nav-links .sep { opacity: 0.5; font-weight: 300; }
 
 .header-cta { display: flex; flex-direction: column; align-items: center; }
 .btn-join {
     background-color: var(--accent-green); color: var(--text-dark);
-    font-family: var(--font-heading); font-weight: 600; font-size: 18px;
-    border: none; padding: 6px 20px; border-radius: 5px; cursor: pointer;
+    font-family: var(--font-heading); font-weight: 600; font-size: 14px;
+    border: none; padding: 4px 15px; border-radius: 5px; cursor: pointer;
     transition: transform 0.2s, filter 0.2s;
 }
 .btn-join:hover { transform: scale(1.05); filter: brightness(1.1); }
-.hello-asso { font-size: 12px; margin-top: 4px; opacity: 0.9; }
+.hello-asso { font-size: 10px; margin-top: 2px; opacity: 0.9; }
 
 /* Content Overlay (Scrollable) */
 .content-overlay {
@@ -85,6 +89,7 @@ body {
     align-items: center;
     justify-content: center;
     pointer-events: auto;
+    box-sizing: border-box;
 }
 
 /* SECTION 1 : Hero */
