@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suivi du Championnat - BEC Rugby</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="style.css?v=6">
+    <link rel="stylesheet" href="championnat.css?v=1">
+</head>
+<body>
+    <!-- Arrière-plan statique pour les pages de contenu -->
+    <div id="bg-container"></div>
+    
+    <!-- En-tête / Navigation -->
+    <header class="main-header">
+        <div class="logo">
+            <a href="index.html"><img src="Logo/Logo_Principale.jpeg" alt="Logo BEC Rugby" class="header-logo"></a>
+        </div>
+        <nav class="nav-links">
+            <a href="championnat.html">SPORTIF</a> <span class="sep">|</span>
+            <a href="vie-du-club.html">VIE DU CLUB</a> <span class="sep">|</span>
+            <a href="https://app.grinta.eu/bec-rugby/adult/official" target="_blank" rel="noopener noreferrer">BOUTIQUE</a> <span class="sep">|</span>
+            <a href="support.html">SUPPORT</a>
+        </nav>
+        <div class="header-cta">
+            <button class="btn-join">REJOINDRE</button>
+            <span class="hello-asso">HelloAsso</span>
+        </div>
+    </header>
+
+    <main class="page-container">
+        
+        <div class="page-header">
+            <h1 class="page-title">SUIVI DU CHAMPIONNAT</h1>
+            <p class="page-subtitle">Régionale 1 - Saison 2026/2027</p>
+        </div>
+
+        <!-- HUB INTERACTIF : Classement et Calendrier -->
+        <section class="hub-section">
+            
+            <!-- CLASSEMENT -->
+            <div class="glass-panel hub-panel ranking-panel">
+                <h2>CLASSEMENT</h2>
+                <table class="ranking-table">
+                    <thead>
+                        <tr>
+                            <th>Pos</th>
+                            <th>Équipe</th>
+                            <th>Pts</th>
+                            <th>J</th>
+                            <th>Diff</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="highlight">
+                            <td>1</td>
+                            <td><strong>BEC Rugby</strong></td>
+                            <td>45</td>
+                            <td>12</td>
+                            <td>+112</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>RC Cadaujac</td>
+                            <td>42</td>
+                            <td>12</td>
+                            <td>+85</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>Cestas Rugby</td>
+                            <td>38</td>
+                            <td>12</td>
+                            <td>+40</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>Opéron Rugby</td>
+                            <td>35</td>
+                            <td>12</td>
+                            <td>-10</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- CALENDRIER -->
+            <div class="glass-panel hub-panel calendar-panel">
+                <h2>CALENDRIER & RÉSULTATS</h2>
+                <div class="match-list">
+                    
+                    <!-- Match Passé -->
+                    <div class="match-card past-match">
+                        <div class="match-date">Sam 18 Mai - 15h00</div>
+                        <div class="match-teams">BEC Rugby <span class="match-score win">28 - 14</span> Opéron Rugby</div>
+                        <div class="match-actions">
+                            <button class="btn-sm btn-outline">Lire le résumé</button>
+                        </div>
+                    </div>
+
+                    <!-- Match Passé -->
+                    <div class="match-card past-match">
+                        <div class="match-date">Dim 12 Mai - 15h00</div>
+                        <div class="match-teams">Cestas Rugby <span class="match-score lose">15 - 12</span> BEC Rugby</div>
+                        <div class="match-actions">
+                            <button class="btn-sm btn-outline">Lire le résumé</button>
+                        </div>
+                    </div>
+
+                    <!-- Match Futur -->
+                    <div class="match-card future-match">
+                        <div class="match-date">Dim 26 Mai - 15h00 (À venir)</div>
+                        <div class="match-teams">BEC Rugby <span class="match-vs">VS</span> RC Cadaujac</div>
+                        <div class="match-actions">
+                            <button class="btn-sm btn-primary">Programme du match</button>
+                            <button class="btn-sm btn-carpool">Covoiturage</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- TROMBINOSCOPE -->
+        <section class="trombinoscope-section">
+            <h2 class="section-title">EFFECTIF SÉNIOR</h2>
+            
+            <div class="position-group">
+                <h3>LES AVANTS</h3>
+                <div class="player-grid">
+                    <div class="player-card">
+                        <div class="player-photo"></div>
+                        <div class="player-name">Jean Dupont</div>
+                        <div class="player-role">Pilier</div>
+                    </div>
+                    <div class="player-card">
+                        <div class="player-photo"></div>
+                        <div class="player-name">Marc Martin</div>
+                        <div class="player-role">Talonneur</div>
+                    </div>
+                    <div class="player-card">
+                        <div class="player-photo"></div>
+                        <div class="player-name">Paul Durand</div>
+                        <div class="player-role">2ème Ligne</div>
+                    </div>
+                    <div class="player-card">
+                        <div class="player-photo"></div>
+                        <div class="player-name">Luc Tremblay</div>
+                        <div class="player-role">3ème Ligne</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="position-group">
+                <h3>LES TROIS-QUARTS</h3>
+                <div class="player-grid">
+                    <div class="player-card">
+                        <div class="player-photo"></div>
+                        <div class="player-name">Antoine Roux</div>
+                        <div class="player-role">Demi de Mêlée</div>
+                    </div>
+                    <div class="player-card">
+                        <div class="player-photo"></div>
+                        <div class="player-name">Thomas Leroy</div>
+                        <div class="player-role">Demi d'Ouverture</div>
+                    </div>
+                    <div class="player-card">
+                        <div class="player-photo"></div>
+                        <div class="player-name">Julien Moreau</div>
+                        <div class="player-role">Centre</div>
+                    </div>
+                    <div class="player-card">
+                        <div class="player-photo"></div>
+                        <div class="player-name">Hugo Blanc</div>
+                        <div class="player-role">Ailier / Arrière</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+</body>
+</html>

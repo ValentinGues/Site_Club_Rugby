@@ -1,0 +1,120 @@
+/* Styles spécifiques à la page Support & FAQ */
+
+.support-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    margin-bottom: 80px;
+}
+@media (max-width: 900px) {
+    .support-grid { grid-template-columns: 1fr; }
+}
+
+.glass-panel h2 {
+    font-family: var(--font-heading);
+    color: var(--primary-burgundy);
+    font-size: 28px;
+    margin-top: 0;
+    margin-bottom: 15px;
+    border-bottom: 2px solid var(--primary-burgundy);
+    padding-bottom: 10px;
+}
+
+/* Formulaire */
+.contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-top: 20px;
+}
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.form-group label {
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--text-dark);
+}
+.contact-form input[type="text"], 
+.contact-form select, 
+.contact-form textarea {
+    padding: 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(0,0,0,0.2);
+    font-family: var(--font-body);
+    font-size: 16px;
+    background-color: var(--cream-light);
+    color: var(--text-dark);
+}
+.checkbox-group {
+    flex-direction: row;
+    align-items: center;
+}
+.checkbox-group label {
+    font-weight: 400;
+    font-size: 14px;
+    color: var(--primary-burgundy);
+}
+.contact-form input:focus, .contact-form select:focus, .contact-form textarea:focus {
+    outline: none;
+    border-color: var(--primary-burgundy);
+    box-shadow: 0 0 0 2px rgba(178, 16, 27, 0.2);
+}
+
+/* Forum */
+.forum-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+.forum-item {
+    background: var(--cream-light);
+    border-radius: 8px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+.forum-question {
+    display: flex;
+    gap: 15px;
+    align-items: flex-start;
+    font-family: var(--font-heading);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-dark);
+}
+.forum-answer {
+    display: flex;
+    gap: 15px;
+    align-items: flex-start;
+    padding-top: 15px;
+    border-top: 1px dashed rgba(0,0,0,0.1);
+}
+.q-tag {
+    background-color: var(--text-dark);
+    color: var(--cream-light);
+    min-width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+}
+.a-tag {
+    background-color: var(--primary-burgundy);
+    color: var(--cream-light);
+    min-width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+}
+.answer-content {
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--text-dark);
+}

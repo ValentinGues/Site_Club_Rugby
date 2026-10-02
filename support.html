@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Support & FAQ - BEC Rugby</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="style.css?v=6">
+    <link rel="stylesheet" href="support.css?v=1">
+</head>
+<body>
+    <div id="bg-container"></div>
+    
+    <header class="main-header">
+        <div class="logo">
+            <a href="index.html"><img src="Logo/Logo_Principale.jpeg" alt="Logo BEC Rugby" class="header-logo"></a>
+        </div>
+        <nav class="nav-links">
+            <a href="championnat.html">SPORTIF</a> <span class="sep">|</span>
+            <a href="vie-du-club.html">VIE DU CLUB</a> <span class="sep">|</span>
+            <a href="https://app.grinta.eu/bec-rugby/adult/official" target="_blank" rel="noopener noreferrer">BOUTIQUE</a> <span class="sep">|</span>
+            <a href="support.html">SUPPORT</a>
+        </nav>
+        <div class="header-cta">
+            <button class="btn-join">REJOINDRE</button>
+            <span class="hello-asso">HelloAsso</span>
+        </div>
+    </header>
+
+    <main class="page-container">
+        <div class="page-header">
+            <h1 class="page-title">SUPPORT & FAQ</h1>
+            <p class="page-subtitle">Une question ? Posez-la ici, notre équipe vous répond.</p>
+        </div>
+
+        <section class="support-grid">
+            
+            <!-- FORMULAIRE DE CONTACT -->
+            <div class="glass-panel contact-panel">
+                <h2>NOUS CONTACTER</h2>
+                <p>Sélectionnez un sujet pour rediriger votre demande vers le bon gestionnaire.</p>
+                <form class="contact-form">
+                    <div class="form-group">
+                        <label for="name">Nom / Prénom</label>
+                        <input type="text" id="name" placeholder="Votre nom" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="subject">Sujet de votre demande</label>
+                        <select id="subject" required>
+                            <option value="">-- Sélectionnez un sujet --</option>
+                            <option value="sportif">Sportif (Entraînements, matchs, catégories)</option>
+                            <option value="administratif">Administratif (Licences, cotisations)</option>
+                            <option value="boutique">Boutique & Équipements</option>
+                            <option value="autre">Autre demande</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group checkbox-group">
+                        <input type="checkbox" id="public_post">
+                        <label for="public_post">Rendre cette question publique sur le forum (FAQ)</label>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="message">Votre message</label>
+                        <textarea id="message" rows="5" placeholder="Détaillez votre question..." required></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn-huge btn-adhesion" style="font-size: 18px; padding: 12px 25px; width: 100%;">ENVOYER LE MESSAGE</button>
+                </form>
+            </div>
+
+            <!-- FORUM / FAQ PUBLIQUE -->
+            <div class="glass-panel forum-panel">
+                <h2>QUESTIONS FRÉQUENTES (FORUM)</h2>
+                <div class="forum-list">
+                    
+                    <div class="forum-item">
+                        <div class="forum-question">
+                            <span class="q-tag">Q</span>
+                            Quels sont les horaires d'entraînement pour les U14 ?
+                        </div>
+                        <div class="forum-answer">
+                            <span class="a-tag">R</span>
+                            <div class="answer-content">
+                                <strong>Gestionnaire Sportif :</strong> Les entraînements U14 ont lieu les mercredis de 16h à 18h et les vendredis de 17h30 à 19h au stade synthétique.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="forum-item">
+                        <div class="forum-question">
+                            <span class="q-tag">Q</span>
+                            Comment obtenir le certificat médical pour la licence ?
+                        </div>
+                        <div class="forum-answer">
+                            <span class="a-tag">R</span>
+                            <div class="answer-content">
+                                <strong>Secrétariat :</strong> Le modèle de certificat Ovale-e est disponible dans votre espace licencié FFR. Vous devez le faire remplir par votre médecin et l'importer en ligne.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="forum-item">
+                        <div class="forum-question">
+                            <span class="q-tag">Q</span>
+                            Où puis-je récupérer ma commande de la boutique ?
+                        </div>
+                        <div class="forum-answer">
+                            <span class="a-tag">R</span>
+                            <div class="answer-content">
+                                <strong>Gestionnaire Boutique :</strong> Toutes les commandes passées sur Grinta sont livrées directement au Club House. Vous recevrez un email dès réception.
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            
+        </section>
+
+    </main>
+</body>
+</html>

@@ -1,0 +1,110 @@
+/* Styles spécifiques à la page Vie du Club */
+
+.club-section {
+    margin-bottom: 80px;
+}
+.section-desc {
+    text-align: center;
+    color: var(--cream);
+    font-size: 18px;
+    margin-bottom: 30px;
+}
+.content-box {
+    background: rgba(244, 241, 234, 0.95);
+    border-radius: 12px;
+    padding: 40px;
+    color: var(--text-dark);
+    border: 2px solid rgba(255,255,255,0.8);
+}
+
+/* Label Engagé */
+.label-details p {
+    font-size: 18px;
+    text-align: center;
+    margin-bottom: 30px;
+    color: var(--text-dark);
+}
+.action-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 30px;
+}
+.action-card {
+    background: var(--cream-light);
+    padding: 25px;
+    border-radius: 8px;
+    border-top: 5px solid var(--primary-burgundy);
+}
+.action-card h3 {
+    font-family: var(--font-heading);
+    color: var(--primary-burgundy);
+    margin-top: 0;
+    font-size: 24px;
+}
+.action-card p {
+    font-size: 15px;
+    text-align: left;
+    margin-bottom: 0;
+}
+
+/* Galerie */
+.photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 15px;
+}
+.photo-placeholder {
+    height: 220px;
+    background-color: rgba(255,255,255,0.15);
+    border: 2px solid rgba(255,255,255,0.4);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-heading);
+    color: var(--cream-light);
+    font-size: 22px;
+    transition: background-color 0.3s;
+    cursor: pointer;
+}
+.photo-placeholder:hover {
+    background-color: rgba(178, 16, 27, 0.4);
+}
+
+/* Covoiturage */
+.carpool-board {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+.carpool-offer, .carpool-request {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--cream-light);
+    padding: 20px 30px;
+    border-radius: 8px;
+    border-left: 6px solid var(--accent-green);
+}
+.carpool-request {
+    border-left-color: var(--primary-burgundy);
+}
+.route {
+    font-family: var(--font-heading);
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 5px;
+}
+.details {
+    font-size: 15px;
+    color: rgba(0,0,0,0.7);
+}
+
+@media (max-width: 900px) {
+    .carpool-offer, .carpool-request {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+}

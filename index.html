@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Site Officiel - Club de Rugby BEC</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="style.css?v=6">
+</head>
+<body>
+    <!-- Arrière-plan et 3D -->
+    <div id="bg-container"></div>
+    <canvas id="canvas3d"></canvas>
+    
+    <!-- En-tête / Navigation -->
+    <header class="main-header">
+        <div class="logo">
+            <img src="Logo/Logo_Principale.jpeg" alt="Logo BEC Rugby" class="header-logo">
+        </div>
+        <nav class="nav-links">
+            <a href="championnat.html">SPORTIF</a> <span class="sep">|</span>
+            <a href="vie-du-club.html">VIE DU CLUB</a> <span class="sep">|</span>
+            <a href="https://app.grinta.eu/bec-rugby/adult/official" target="_blank" rel="noopener noreferrer">BOUTIQUE</a> <span class="sep">|</span>
+            <a href="support.html">SUPPORT</a>
+        </nav>
+        <div class="header-cta">
+            <button class="btn-join">REJOINDRE</button>
+            <span class="hello-asso">HelloAsso</span>
+        </div>
+    </header>
+
+    <!-- Calque de contenu défilable -->
+    <div class="content-overlay">
+        
+        <!-- SECTION 1 : Hero (Accueil) -->
+        <section class="page-section hero-section">
+            <div class="score-widget">
+                <div class="match-info">DERNIER MATCH | SAM. 18 MAI | FÉDÉRALE 1</div>
+                <div class="score-details">
+                    <div class="team">
+                        <img src="Logo/Logo_Principale.jpeg" alt="Logo BEC" class="team-logo-img">
+                        <span class="team-name">BEC<br>RUGBY</span>
+                    </div>
+                    <div class="score">28 - 14</div>
+                    <div class="team">
+                        <span class="team-name">OPÉRON<br>RUGBY</span>
+                        <div class="team-logo operon-logo">OPÉRON<br>RUGBY</div>
+                    </div>
+                </div>
+                <button class="btn-live">REGARDER LE LIVE VEO</button>
+            </div>
+            
+            <h1 class="main-title">BEC, 130 ans, Inachevable</h1>
+            <p class="scroll-prompt">SCROLLER POUR EXPLORER LE CLUB<br>↓</p>
+        </section>
+
+        <!-- SECTION 2 : Appels à l'action rapides -->
+        <section class="page-section action-section">
+            <button class="btn-huge btn-championnat">SUIVI DU CHAMPIONNAT</button>
+            <button class="btn-huge btn-adhesion">NOUS REJOINDRE</button>
+        </section>
+
+        <!-- SECTION 3 : Label Engagé & Réseaux -->
+        <section class="page-section split-section">
+            <!-- Label Engagé -->
+            <div class="glass-panel feature-panel">
+                <h2>Label Club Engagé</h2>
+                <p>Découvrez notre engagement pour l'inclusion, le développement durable et la formation de nos jeunes talents.</p>
+                <button class="btn-secondary">En savoir plus</button>
+            </div>
+            
+            <!-- Flux Réseaux Sociaux -->
+            <div class="glass-panel feature-panel">
+                <h2>Actualités du Club</h2>
+                <div class="social-feed">
+                    <div class="post"><strong>Aujourd'hui :</strong> Victoire des Séniors ce week-end !</div>
+                    <div class="post"><strong>Hier :</strong> Nouveaux maillots disponibles en boutique.</div>
+                    <div class="post"><strong>3 Sept :</strong> L'école de rugby fait sa rentrée !</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Espace pour continuer le scroll et voir la 3D tourner -->
+        <section class="page-section spacer-section"></section>
+    </div>
+
+    <!-- Scripts -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/ScrollTrigger.min.js"></script>
+    <script type="module" src="app.js?v=3"></script>
+</body>
+</html>
