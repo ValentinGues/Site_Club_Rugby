@@ -1,20 +1,21 @@
 {
+    "carpools": [],
     "last_match": {
         "logo_away": "Logo/Le Bouscat.jpeg",
         "logo_home": "Logo/Logo_Principale.jpeg",
         "score_away": 37,
         "score_home": 33,
-        "summary": "",
+        "summary": "**BEC - Le Bouscat**\n\n**Début de match**\n\n* 2' : Essai de A. DELANSORNE (Le Boscat)\n\n\n* 2' : Transformation de P. PIOT (Le Boscat)\n\n\n* 6' : Pénalité de M. LASSERRE (BEC)\n\n\n* 8' : Pénalité de P. PIOT (Le Boscat)\n\n\n* 15' : Pénalité de M. LASSERRE (BEC)\n\n\n* 19' : Pénalité de P. PIOT (Le Boscat)\n\n\n* 26' : Pénalité de P. PIOT (Le Boscat)\n\n\n* 27' : Pénalité de M. LASSERRE (BEC)\n\n\n* 38' : Essai de M. COURTOT (BEC)\n\n\n* 38' : Transformation de M. LASSERRE (BEC)\n\n\n\n**Mi-temps : 16 - 16**\n\n* 48' : Essai de M. BRUET (BEC)\n\n\n* 48' : Transformation de M. LASSERRE (BEC)\n\n\n* 64' : Carton blanc (BEC)\n\n\n* 66' : Essai de B. CUGNON DE SEVRICOURT (Le Boscat)\n\n\n* 66' : Transformation de P. PIOT (Le Boscat)\n\n\n* 68' : Pénalité de M. LASSERRE (BEC)\n\n\n* 70' : Essai de F. LAROUMANIE (Le Boscat)\n\n\n* 70' : Transformation de P. PIOT (Le Boscat)\n\n\n* 76' : Essai de B. CUGNON DE SEVRICOURT (Le Boscat)\n\n\n* 76' : Transformation de P. PIOT (Le Boscat)\n\n\n* 80' : Essai de E. DAVID (BEC)\n\n\n* 80' : Transformation de M. LASSERRE (BEC)\n\n\n\n**Fin de match : BEC 33 - 37 Le Boscat**",
         "team_away": "US BOUSCATAISE",
         "team_home": "BEC",
         "veo_link": "https://live.veo.co/matches/640ec5d0-aa3a-4e3c-8e9d-502acb522c24@1790509630234"
     },
     "news": [
         {
-            "title": "LA MAQUETTE DU SITE EST DISPO",
-            "date": "12 OCTOBRE 2026",
             "content": "TEst",
-            "image": "uploads/Gemini_Generated_Image_laefzllaefzllaef.jpeg"
+            "date": "12 OCTOBRE 2026",
+            "image": "uploads/Gemini_Generated_Image_laefzllaefzllaef.jpeg",
+            "title": "LA MAQUETTE DU SITE EST DISPO"
         },
         {
             "content": "Entrainement ce soir !!!",
@@ -103,22 +104,6 @@
             "logo": "Logo/Pays_Médoc_Rugby_(logo).svg",
             "pos": 10,
             "pts": 0
-        }
-    ],
-    "carpools": [
-        {
-            "name": "la brele",
-            "type": "offer",
-            "route": "BEC -> Ile de Raie",
-            "date": "Mardi 8h00",
-            "seats": 0,
-            "contact": "guesvalentin@gmail.com",
-            "reservations": [
-                {
-                    "name": "Valentin Gues",
-                    "contact": "test@mail.com"
-                }
-            ]
         }
     ]
 }
