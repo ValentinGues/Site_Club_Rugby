@@ -154,8 +154,8 @@
                             let actionBtn = '';
                             if(seatsAvailable > 0) {
                                 actionBtn = isOffer 
-                                    ? `<button class="btn-sm btn-primary" onclick="window.reserveCarpool(${idx})">Réserver</button>` 
-                                    : `<button class="btn-sm btn-outline" onclick="window.reserveCarpool(${idx})">Proposer</button>`;
+                                    ? `<button class="btn-sm btn-primary" onclick="window.location.href='reserver-covoiturage.html?id=${idx}'">Réserver</button>` 
+                                    : `<button class="btn-sm btn-outline" onclick="window.location.href='reserver-covoiturage.html?id=${idx}'">Proposer</button>`;
                             } else {
                                 actionBtn = `<button class="btn-sm" style="background:gray; cursor:not-allowed;" disabled>Complet</button>`;
                             }
@@ -176,32 +176,6 @@
                 })
                 .catch(err => console.error("Erreur chargement données:", err));
         });
-        
-        window.reserveCarpool = function(idx) {
-            const name = prompt("Votre Nom / Prénom :");
-            if(!name) return;
-            const contact = prompt("Votre Contact (Email ou Téléphone) :");
-            if(!contact) return;
-            
-            fetch(`/api/carpool/reserve/${idx}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({name, contact})
-            })
-            .then(res => res.json())
-            .then(data => {
-                if(data.success) {
-                    alert("Votre réservation a bien été prise en compte !");
-                    location.reload(); // Recharger pour mettre à jour les places
-                } else {
-                    alert("Erreur: " + data.error);
-                }
-            })
-            .catch(err => {
-                console.error(err);
-                alert("Erreur réseau");
-            });
-        };
     </script>
 </body>
 </html>

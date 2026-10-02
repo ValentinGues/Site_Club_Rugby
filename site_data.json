@@ -111,8 +111,14 @@
             "type": "offer",
             "route": "BEC -> Ile de Raie",
             "date": "Mardi 8h00",
-            "seats": "1",
-            "contact": "guesvalentin@gmail.com"
+            "seats": 0,
+            "contact": "guesvalentin@gmail.com",
+            "reservations": [
+                {
+                    "name": "Valentin Gues",
+                    "contact": "test@mail.com"
+                }
+            ]
         }
     ]
 }
