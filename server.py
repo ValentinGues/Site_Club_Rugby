@@ -124,7 +124,7 @@ def reserve_carpool(idx):
         with open(DATA_FILE, 'w', encoding='utf-8') as f:
             json.dump(site_data, f, ensure_ascii=False, indent=4)
             
-        # Envoi de l'email si le contact est une adresse mail
+        # Envoi de l'email au créateur de l'annonce
         creator_contact = carpool.get('contact', '')
         if '@' in creator_contact:
             send_recap_email(
@@ -133,6 +133,17 @@ def reserve_carpool(idx):
                 carpool.get('date', ''), 
                 req_data.get('name'), 
                 req_data.get('contact')
+            )
+            
+        # Envoi de l'email de confirmation à la personne qui réserve (le passager)
+        passenger_contact = req_data.get('contact', '')
+        if '@' in passenger_contact:
+            send_passenger_email(
+                passenger_contact,
+                carpool.get('route', ''),
+                carpool.get('date', ''),
+                carpool.get('name', ''),
+                carpool.get('contact', '')
             )
             
         return jsonify({"success": True})
@@ -175,8 +186,8 @@ def send_recap_email(to_email, route, date_str, res_name, res_contact):
     # /!\ A CONFIGURER /!\
     SMTP_SERVER = "smtp.gmail.com"
     SMTP_PORT = 587
-    SMTP_USER = "ton_email@gmail.com" # <-- Remplacer par ta vraie adresse
-    SMTP_PASS = "ton_mot_de_passe"    # <-- Remplacer par ton vrai mot de passe d'application
+    SMTP_USER = "anakin9747@gmail.com" # <-- Remplacer par ta vraie adresse
+    SMTP_PASS = "mugzmylcpftafhtv"    # <-- Remplacer par ton vrai mot de passe d'application
 
     if SMTP_USER == "ton_email@gmail.com":
         log_error("Email non configuré. Envoi ignoré.")
@@ -197,9 +208,38 @@ def send_recap_email(to_email, route, date_str, res_name, res_contact):
             server.starttls()
             server.login(SMTP_USER, SMTP_PASS)
             server.send_message(msg)
-            print(f"Email envoyé avec succès à {to_email}")
+            print(f"Email envoyé avec succès au créateur de l'annonce ({to_email})")
     except Exception as e:
         log_error(f"Erreur envoi email: {e}")
+
+def send_passenger_email(to_email, route, date_str, driver_name, driver_contact):
+    SMTP_SERVER = "smtp.gmail.com"
+    SMTP_PORT = 587
+    SMTP_USER = "anakin9747@gmail.com" 
+    SMTP_PASS = "mugzmylcpftafhtv"    
+
+    if SMTP_USER == "ton_email@gmail.com":
+        return
+
+    msg = EmailMessage()
+    msg['Subject'] = f"Confirmation de votre réservation : {route}"
+    msg['From'] = SMTP_USER
+    msg['To'] = to_email
+
+    msg.set_content(f"Bonjour,\n\nVotre réservation de covoiturage a bien été prise en compte !\n\nTrajet : {route}\nDate : {date_str}\n\nN'oubliez pas de contacter le créateur de l'annonce pour l'organisation :\nNom : {driver_name}\nContact : {driver_contact}\n\nMerci,\nLe BEC Rugby")
+
+    # On peut aussi ajouter le .ical pour le passager
+    ical_data = create_ical(route, date_str, driver_name, driver_contact)
+    msg.add_attachment(ical_data.encode('utf-8'), maintype='text', subtype='calendar', filename='covoiturage.ics')
+
+    try:
+        with smtplib.SMTP(SMTP_SERVER, SMTP_PORT) as server:
+            server.starttls()
+            server.login(SMTP_USER, SMTP_PASS)
+            server.send_message(msg)
+            print(f"Email envoyé avec succès au passager ({to_email})")
+    except Exception as e:
+        log_error(f"Erreur envoi email passager: {e}")
 
 @app.route('/api/upload', methods=['POST'])
 def upload_file():
