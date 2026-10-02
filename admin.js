@@ -118,9 +118,10 @@ document.addEventListener('DOMContentLoaded', () => {
         newsList.innerHTML = '';
         if(!siteData.news) siteData.news = [];
         siteData.news.forEach((n, idx) => {
+            let imgTag = n.image ? `<img src="${n.image}" style="height:40px; border-radius:4px; vertical-align:middle; margin-right:10px;">` : '';
             newsList.innerHTML += `
                 <div style="border-bottom:1px solid #ccc; margin-bottom:10px; padding-bottom:10px;">
-                    <strong>${n.title}</strong> (${n.date}) <button class="btn-join" style="padding:2px 10px; font-size:12px; background:red; margin-left:10px;" onclick="window.removeNews(${idx})">X</button>
+                    ${imgTag}<strong>${n.title}</strong> (${n.date}) <button class="btn-join" style="padding:2px 10px; font-size:12px; background:red; margin-left:10px;" onclick="window.removeNews(${idx})">X</button>
                     <p style="font-size:12px;">${n.content}</p>
                 </div>
             `;
@@ -154,12 +155,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const t = document.getElementById('new-news-title').value;
         const d = document.getElementById('new-news-date').value;
         const c = document.getElementById('new-news-content').value;
+        const i = document.getElementById('new-news-image').value;
         if(t && c) {
-            siteData.news.unshift({title: t, date: d, content: c});
+            siteData.news.unshift({title: t, date: d, content: c, image: i});
             renderNewsAdmin();
             document.getElementById('new-news-title').value = '';
             document.getElementById('new-news-date').value = '';
             document.getElementById('new-news-content').value = '';
+            document.getElementById('new-news-image').value = '';
         }
     });
 

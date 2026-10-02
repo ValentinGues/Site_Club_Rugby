@@ -157,8 +157,10 @@
                         // Prendre au maximum les 3 dernières actualités pour la page d'accueil
                         const topNews = data.news.slice(0, 3);
                         topNews.forEach(n => {
+                            let imgHtml = n.image ? `<img src="${n.image}" style="width:100%; border-radius:4px; margin-bottom:5px;">` : '';
                             homeNewsContainer.innerHTML += `
                                 <div class="post">
+                                    ${imgHtml}
                                     <strong>${n.date} :</strong> ${n.title}
                                     <div style="font-size: 12px; margin-top: 5px; opacity: 0.8;">${n.content}</div>
                                 </div>

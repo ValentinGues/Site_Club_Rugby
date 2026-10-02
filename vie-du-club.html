@@ -130,10 +130,12 @@
                         const newsCont = document.getElementById('public-news-container');
                         newsCont.innerHTML = '';
                         data.news.forEach(n => {
+                            let imgHtml = n.image ? `<img src="${n.image}" style="max-width:100%; max-height:200px; border-radius:4px; margin-bottom:10px;">` : '';
                             newsCont.innerHTML += `
                                 <div class="content-box" style="text-align: left; background: rgba(0,0,0,0.4); border-left: 4px solid var(--primary-burgundy);">
                                     <h3 style="color: var(--primary-burgundy); margin: 0 0 5px 0;">${n.title}</h3>
                                     <small style="opacity: 0.6; display: block; margin-bottom: 10px;">${n.date}</small>
+                                    ${imgHtml}
                                     <p style="margin: 0; line-height: 1.5; font-size: 14px;">${n.content.replace(/\n/g, '<br>')}</p>
                                 </div>
                             `;
