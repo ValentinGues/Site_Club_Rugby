@@ -152,18 +152,16 @@
                 }
 
                 timeout = setTimeout(() => {
-                    // API gratuite basée sur OSM (supporte adresses et POI)
-                    // On centre autour de Bordeaux (lat:44.8, lon:-0.5) pour prioriser les résultats locaux
-                    fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&lat=44.8377&lon=-0.5791&limit=5&lang=fr`)
+                    // API du gouvernement français (parfaite pour les adresses et lieux en France)
+                    // On centre autour de Bordeaux (lat:44.8, lon:-0.5) pour prioriser la gironde
+                    fetch(`https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(query)}&lat=44.837789&lon=-0.57918&limit=5`)
                         .then(res => res.json())
                         .then(data => {
                             list.innerHTML = '';
                             if (data.features && data.features.length > 0) {
                                 data.features.forEach(f => {
                                     const p = f.properties;
-                                    let nom = p.name || p.street || '';
-                                    if(p.city && !nom.includes(p.city)) nom += `, ${p.city}`;
-                                    if(p.postcode) nom += ` (${p.postcode})`;
+                                    let nom = p.label; // L'API gouv renvoie un label propre (ex: 15 Rue de l'IUT, 33800 Bordeaux)
 
                                     const div = document.createElement('div');
                                     div.className = 'autocomplete-item';
