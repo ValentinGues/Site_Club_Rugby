@@ -54,9 +54,15 @@
                             <option value="request">Je cherche une place</option>
                         </select>
                     </div>
-                    <div>
-                        <label>Trajet (De ➔ Vers)</label>
-                        <input type="text" id="cp-route" placeholder="Ex: Bordeaux Centre ➔ Stade de Cadaujac" required style="width: 100%; padding: 10px; font-family: inherit;">
+                    <div style="position: relative;">
+                        <label>Lieu de Départ</label>
+                        <input type="text" id="cp-depart" placeholder="Ex: Gare Saint-Jean, Bordeaux" required style="width: 100%; padding: 10px; font-family: inherit;" autocomplete="off">
+                        <div id="auto-depart" class="autocomplete-list"></div>
+                    </div>
+                    <div style="position: relative;">
+                        <label>Lieu d'Arrivée</label>
+                        <input type="text" id="cp-arrivee" placeholder="Ex: Stade du BEC" required style="width: 100%; padding: 10px; font-family: inherit;" autocomplete="off">
+                        <div id="auto-arrivee" class="autocomplete-list"></div>
                     </div>
                     <div>
                         <label>Date et Heure</label>
@@ -98,10 +104,12 @@
                 formattedDate = dateObj.toLocaleDateString('fr-FR') + ' à ' + dateObj.toLocaleTimeString('fr-FR', {hour: '2-digit', minute:'2-digit'}).replace(':', 'h');
             }
 
+            const routeComplet = document.getElementById('cp-depart').value + " ➔ " + document.getElementById('cp-arrivee').value;
+
             const payload = {
                 name: document.getElementById('cp-name').value,
                 type: document.getElementById('cp-type').value,
-                route: document.getElementById('cp-route').value,
+                route: routeComplet,
                 date: formattedDate,
                 seats: document.getElementById('cp-seats').value,
                 contact: document.getElementById('cp-contact').value
@@ -128,6 +136,94 @@
                 alert('Erreur réseau');
             });
         });
+
+        // Autocomplétion (OpenStreetMap / Photon API)
+        function setupAutocomplete(inputId, listId) {
+            const input = document.getElementById(inputId);
+            const list = document.getElementById(listId);
+            let timeout = null;
+
+            input.addEventListener('input', () => {
+                clearTimeout(timeout);
+                const query = input.value.trim();
+                if (query.length < 3) {
+                    list.style.display = 'none';
+                    return;
+                }
+
+                timeout = setTimeout(() => {
+                    // API gratuite basée sur OSM (supporte adresses et POI)
+                    // On centre autour de Bordeaux (lat:44.8, lon:-0.5) pour prioriser les résultats locaux
+                    fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&lat=44.8377&lon=-0.5791&limit=5&lang=fr`)
+                        .then(res => res.json())
+                        .then(data => {
+                            list.innerHTML = '';
+                            if (data.features && data.features.length > 0) {
+                                data.features.forEach(f => {
+                                    const p = f.properties;
+                                    let nom = p.name || p.street || '';
+                                    if(p.city && !nom.includes(p.city)) nom += `, ${p.city}`;
+                                    if(p.postcode) nom += ` (${p.postcode})`;
+
+                                    const div = document.createElement('div');
+                                    div.className = 'autocomplete-item';
+                                    div.textContent = nom;
+                                    div.onclick = () => {
+                                        input.value = nom;
+                                        list.style.display = 'none';
+                                    };
+                                    list.appendChild(div);
+                                });
+                                list.style.display = 'block';
+                            } else {
+                                list.style.display = 'none';
+                            }
+                        })
+                        .catch(err => console.error(err));
+                }, 400); // 400ms de debounce
+            });
+
+            // Cacher la liste si on clique ailleurs
+            document.addEventListener('click', (e) => {
+                if(e.target !== input && e.target !== list) {
+                    list.style.display = 'none';
+                }
+            });
+        }
+
+        setupAutocomplete('cp-depart', 'auto-depart');
+        setupAutocomplete('cp-arrivee', 'auto-arrivee');
+
     </script>
+    <style>
+        .autocomplete-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #ccc;
+            z-index: 1000;
+            display: none;
+            max-height: 200px;
+            overflow-y: auto;
+            border-radius: 0 0 4px 4px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .autocomplete-item {
+            padding: 10px;
+            cursor: pointer;
+            color: black;
+            font-size: 14px;
+            border-bottom: 1px solid #eee;
+        }
+        .autocomplete-item:last-child {
+            border-bottom: none;
+        }
+        .autocomplete-item:hover {
+            background: #f0f0f0;
+            color: var(--primary-burgundy);
+        }
+    </style>
 </body>
 </html>
