@@ -60,7 +60,7 @@
                     </div>
                     <div>
                         <label>Date et Heure</label>
-                        <input type="text" id="cp-date" placeholder="Ex: Samedi 14h00" required style="width: 100%; padding: 10px; font-family: inherit;">
+                        <input type="datetime-local" id="cp-date" required style="width: 100%; padding: 10px; font-family: inherit;">
                     </div>
                     <div>
                         <label>Nombre de places</label>
@@ -91,12 +91,18 @@
     <script>
         document.getElementById('carpool-form').addEventListener('submit', (e) => {
             e.preventDefault();
-            
+            const rawDate = document.getElementById('cp-date').value;
+            let formattedDate = rawDate;
+            if (rawDate) {
+                const dateObj = new Date(rawDate);
+                formattedDate = dateObj.toLocaleDateString('fr-FR') + ' à ' + dateObj.toLocaleTimeString('fr-FR', {hour: '2-digit', minute:'2-digit'}).replace(':', 'h');
+            }
+
             const payload = {
                 name: document.getElementById('cp-name').value,
                 type: document.getElementById('cp-type').value,
                 route: document.getElementById('cp-route').value,
-                date: document.getElementById('cp-date').value,
+                date: formattedDate,
                 seats: document.getElementById('cp-seats').value,
                 contact: document.getElementById('cp-contact').value
             };
