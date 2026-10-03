@@ -56,13 +56,14 @@
                     </div>
                     <div style="position: relative;">
                         <label>Lieu de Départ</label>
-                        <input type="text" id="cp-depart" placeholder="Ex: Gare Saint-Jean, Bordeaux" required style="width: 100%; padding: 10px; font-family: inherit;" autocomplete="off">
-                        <div id="auto-depart" class="autocomplete-list"></div>
+                        <input type="text" id="cp-depart" list="list-depart" placeholder="Ex: Gare Saint-Jean, Bordeaux" required style="width: 100%; padding: 10px; font-family: inherit;" autocomplete="off">
+                        <datalist id="list-depart"></datalist>
+                        <small style="opacity: 0.6; font-size: 11px;">(Saisissez une adresse complète, ou tapez simplement le nom du lieu)</small>
                     </div>
                     <div style="position: relative;">
                         <label>Lieu d'Arrivée</label>
-                        <input type="text" id="cp-arrivee" placeholder="Ex: Stade du BEC" required style="width: 100%; padding: 10px; font-family: inherit;" autocomplete="off">
-                        <div id="auto-arrivee" class="autocomplete-list"></div>
+                        <input type="text" id="cp-arrivee" list="list-arrivee" placeholder="Ex: Stade du BEC" required style="width: 100%; padding: 10px; font-family: inherit;" autocomplete="off">
+                        <datalist id="list-arrivee"></datalist>
                     </div>
                     <div>
                         <label>Date et Heure</label>
@@ -140,88 +141,40 @@
         // Autocomplétion (OpenStreetMap / Photon API)
         function setupAutocomplete(inputId, listId) {
             const input = document.getElementById(inputId);
-            const list = document.getElementById(listId);
+            const datalist = document.getElementById(listId);
             let timeout = null;
 
             input.addEventListener('input', () => {
                 clearTimeout(timeout);
                 const query = input.value.trim();
-                if (query.length < 3) {
-                    list.style.display = 'none';
-                    return;
-                }
+                if (query.length < 3) return;
 
                 timeout = setTimeout(() => {
-                    // API du gouvernement français (parfaite pour les adresses et lieux en France)
-                    // On centre autour de Bordeaux (lat:44.8, lon:-0.5) pour prioriser la gironde
+                    // API du gouvernement français
                     fetch(`https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(query)}&lat=44.837789&lon=-0.57918&limit=5`)
                         .then(res => res.json())
                         .then(data => {
-                            list.innerHTML = '';
+                            datalist.innerHTML = '';
                             if (data.features && data.features.length > 0) {
                                 data.features.forEach(f => {
                                     const p = f.properties;
-                                    let nom = p.label; // L'API gouv renvoie un label propre (ex: 15 Rue de l'IUT, 33800 Bordeaux)
-
-                                    const div = document.createElement('div');
-                                    div.className = 'autocomplete-item';
-                                    div.textContent = nom;
-                                    div.onclick = () => {
-                                        input.value = nom;
-                                        list.style.display = 'none';
-                                    };
-                                    list.appendChild(div);
+                                    // Filtrer les résultats peu probables (score trop bas)
+                                    if(p.score > 0.45) {
+                                        const option = document.createElement('option');
+                                        option.value = p.label;
+                                        datalist.appendChild(option);
+                                    }
                                 });
-                                list.style.display = 'block';
-                            } else {
-                                list.style.display = 'none';
                             }
                         })
                         .catch(err => console.error(err));
                 }, 400); // 400ms de debounce
             });
-
-            // Cacher la liste si on clique ailleurs
-            document.addEventListener('click', (e) => {
-                if(e.target !== input && e.target !== list) {
-                    list.style.display = 'none';
-                }
-            });
         }
 
-        setupAutocomplete('cp-depart', 'auto-depart');
-        setupAutocomplete('cp-arrivee', 'auto-arrivee');
+        setupAutocomplete('cp-depart', 'list-depart');
+        setupAutocomplete('cp-arrivee', 'list-arrivee');
 
     </script>
-    <style>
-        .autocomplete-list {
-            position: absolute;
-            top: 100%;
-            left: 0;
-            right: 0;
-            background: white;
-            border: 1px solid #ccc;
-            z-index: 1000;
-            display: none;
-            max-height: 200px;
-            overflow-y: auto;
-            border-radius: 0 0 4px 4px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        }
-        .autocomplete-item {
-            padding: 10px;
-            cursor: pointer;
-            color: black;
-            font-size: 14px;
-            border-bottom: 1px solid #eee;
-        }
-        .autocomplete-item:last-child {
-            border-bottom: none;
-        }
-        .autocomplete-item:hover {
-            background: #f0f0f0;
-            color: var(--primary-burgundy);
-        }
-    </style>
 </body>
 </html>
