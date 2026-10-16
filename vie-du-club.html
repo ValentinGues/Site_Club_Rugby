@@ -154,9 +154,10 @@
                             
                             let actionBtn = '';
                             if(seatsAvailable > 0) {
+                                const targetId = cp.id !== undefined ? cp.id : idx;
                                 actionBtn = isOffer 
-                                    ? `<button class="btn-sm btn-primary" onclick="window.location.href='reserver-covoiturage.html?id=${idx}'">Réserver</button>` 
-                                    : `<button class="btn-sm btn-outline" onclick="window.location.href='reserver-covoiturage.html?id=${idx}'">Proposer</button>`;
+                                    ? `<button class="btn-sm btn-primary" onclick="window.location.href='reserver-covoiturage.html?id=${targetId}'">Réserver</button>` 
+                                    : `<button class="btn-sm btn-outline" onclick="window.location.href='reserver-covoiturage.html?id=${targetId}'">Proposer</button>`;
                             } else {
                                 actionBtn = `<button class="btn-sm" style="background:gray; cursor:not-allowed;" disabled>Complet</button>`;
                             }

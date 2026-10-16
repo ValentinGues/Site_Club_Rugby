@@ -73,53 +73,17 @@
                     </div>
                     
                     <button type="submit" class="btn-huge btn-adhesion" style="font-size: 18px; padding: 12px 25px; width: 100%;">ENVOYER LE MESSAGE</button>
+                    <div id="support-success-msg" style="display: none; margin-top: 15px; padding: 12px; background: rgba(40, 167, 69, 0.2); border: 1px solid #28a745; color: #28a745; border-radius: 6px; font-weight: bold; text-align: center;">
+                        Votre message a bien été envoyé ! Nous vous répondrons dans les plus brefs délais.
+                    </div>
                 </form>
             </div>
 
-            <!-- FORUM / FAQ PUBLIQUE -->
+            <!-- FORUM / FAQ PUBLIQUE DYNAMIQUE -->
             <div class="glass-panel forum-panel">
                 <h2>QUESTIONS FRÉQUENTES (FORUM)</h2>
-                <div class="forum-list">
-                    
-                    <div class="forum-item">
-                        <div class="forum-question">
-                            <span class="q-tag">Q</span>
-                            Quels sont les horaires d'entraînement pour les U14 ?
-                        </div>
-                        <div class="forum-answer">
-                            <span class="a-tag">R</span>
-                            <div class="answer-content">
-                                <strong>Gestionnaire Sportif :</strong> Les entraînements U14 ont lieu les mercredis de 16h à 18h et les vendredis de 17h30 à 19h au stade synthétique.
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="forum-item">
-                        <div class="forum-question">
-                            <span class="q-tag">Q</span>
-                            Comment obtenir le certificat médical pour la licence ?
-                        </div>
-                        <div class="forum-answer">
-                            <span class="a-tag">R</span>
-                            <div class="answer-content">
-                                <strong>Secrétariat :</strong> Le modèle de certificat Ovale-e est disponible dans votre espace licencié FFR. Vous devez le faire remplir par votre médecin et l'importer en ligne.
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="forum-item">
-                        <div class="forum-question">
-                            <span class="q-tag">Q</span>
-                            Où puis-je récupérer ma commande de la boutique ?
-                        </div>
-                        <div class="forum-answer">
-                            <span class="a-tag">R</span>
-                            <div class="answer-content">
-                                <strong>Gestionnaire Boutique :</strong> Toutes les commandes passées sur Grinta sont livrées directement au Club House. Vous recevrez un email dès réception.
-                            </div>
-                        </div>
-                    </div>
-
+                <div class="forum-list" id="public-faq-list">
+                    <!-- Rempli par JavaScript depuis site_data.json -->
                 </div>
             </div>
             
@@ -138,5 +102,80 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/ScrollTrigger.min.js"></script>
     <script type="module" src="app.js?v=3"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Chargement dynamique de la FAQ
+            fetch('/api/data')
+                .then(res => res.json())
+                .then(data => {
+                    const faqContainer = document.getElementById('public-faq-list');
+                    if (faqContainer && data.faq && data.faq.length > 0) {
+                        faqContainer.innerHTML = '';
+                        data.faq.forEach(item => {
+                            faqContainer.innerHTML += `
+                                <div class="forum-item">
+                                    <div class="forum-question">
+                                        <span class="q-tag">Q</span>
+                                        ${item.question}
+                                    </div>
+                                    <div class="forum-answer">
+                                        <span class="a-tag">R</span>
+                                        <div class="answer-content">
+                                            <strong>${item.author_role} :</strong> ${item.answer}
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                    } else if (faqContainer) {
+                        faqContainer.innerHTML = '<p style="color: #666; font-style: italic; text-align: center;">Aucune question dans la FAQ pour le moment.</p>';
+                    }
+                })
+                .catch(err => console.error("Erreur chargement FAQ:", err));
+
+            // Gestion de l'envoi du formulaire de contact
+            const contactForm = document.querySelector('.contact-form');
+            if (contactForm) {
+                contactForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    
+                    const payload = {
+                        name: document.getElementById('name').value,
+                        subject: document.getElementById('subject').value,
+                        public_post: document.getElementById('public_post').checked,
+                        message: document.getElementById('message').value
+                    };
+
+                    const submitBtn = contactForm.querySelector('button[type="submit"]');
+                    if (submitBtn) submitBtn.disabled = true;
+
+                    fetch('/api/support', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (submitBtn) submitBtn.disabled = false;
+                        if (data.success) {
+                            const successBox = document.getElementById('support-success-msg');
+                            if (successBox) {
+                                successBox.style.display = 'block';
+                                setTimeout(() => { successBox.style.display = 'none'; }, 6000);
+                            }
+                            contactForm.reset();
+                        } else {
+                            alert("Erreur lors de l'envoi : " + (data.error || "Erreur inconnue"));
+                        }
+                    })
+                    .catch(err => {
+                        if (submitBtn) submitBtn.disabled = false;
+                        console.error("Erreur contact:", err);
+                        alert("Erreur réseau lors de l'envoi du message.");
+                    });
+                });
+            }
+        });
+    </script>
 </body>
 </html>

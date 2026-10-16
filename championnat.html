@@ -90,15 +90,13 @@
                         </div>
                     </div>
 
-                    <!-- Match Futur -->
-                    <div class="match-card future-match">
-                        <div class="match-date">Dimanche 04 Oct. - 15h30 (À venir)</div>
-                        <div class="match-teams">RAC Angerien <span class="match-vs">VS</span> Bordeaux EC</div>
+                    <!-- Match Futur Dynamique -->
+                    <div class="match-card future-match" id="next-match-container">
+                        <div class="match-date" id="next-match-date">Dimanche 04 Oct. - 15h30 (À venir)</div>
+                        <div class="match-teams" id="next-match-teams">RAC Angérien <span class="match-vs">VS</span> Bordeaux EC</div>
                         <div class="match-actions">
-                            <button class="btn-sm btn-primary" onclick="window.location.href='#'">Programme du
-                                match</button>
-                            <button class="btn-sm btn-carpool"
-                                onclick="window.location.href='vie-du-club.html#covoiturage'">Covoiturage</button>
+                            <button class="btn-sm btn-primary" id="next-match-btn" onclick="window.location.href='#'">Programme du match</button>
+                            <button class="btn-sm btn-carpool" onclick="window.location.href='vie-du-club.html#covoiturage'">Covoiturage</button>
                         </div>
                     </div>
                 </div>
@@ -106,59 +104,21 @@
             </div>
         </section>
 
-        <!-- TROMBINOSCOPE -->
+        <!-- TROMBINOSCOPE DYNAMIQUE -->
         <section class="trombinoscope-section">
             <h2 class="section-title">EFFECTIF SÉNIOR</h2>
 
             <div class="position-group">
                 <h3>LES AVANTS</h3>
-                <div class="player-grid">
-                    <div class="player-card">
-                        <div class="player-photo"></div>
-                        <div class="player-name">Jean Dupont</div>
-                        <div class="player-role">Pilier</div>
-                    </div>
-                    <div class="player-card">
-                        <div class="player-photo"></div>
-                        <div class="player-name">Marc Martin</div>
-                        <div class="player-role">Talonneur</div>
-                    </div>
-                    <div class="player-card">
-                        <div class="player-photo"></div>
-                        <div class="player-name">Paul Durand</div>
-                        <div class="player-role">2ème Ligne</div>
-                    </div>
-                    <div class="player-card">
-                        <div class="player-photo"></div>
-                        <div class="player-name">Luc Tremblay</div>
-                        <div class="player-role">3ème Ligne</div>
-                    </div>
+                <div class="player-grid" id="forwards-grid">
+                    <!-- Rempli par JavaScript -->
                 </div>
             </div>
 
             <div class="position-group">
                 <h3>LES TROIS-QUARTS</h3>
-                <div class="player-grid">
-                    <div class="player-card">
-                        <div class="player-photo"></div>
-                        <div class="player-name">Antoine Roux</div>
-                        <div class="player-role">Demi de Mêlée</div>
-                    </div>
-                    <div class="player-card">
-                        <div class="player-photo"></div>
-                        <div class="player-name">Thomas Leroy</div>
-                        <div class="player-role">Demi d'Ouverture</div>
-                    </div>
-                    <div class="player-card">
-                        <div class="player-photo"></div>
-                        <div class="player-name">Julien Moreau</div>
-                        <div class="player-role">Centre</div>
-                    </div>
-                    <div class="player-card">
-                        <div class="player-photo"></div>
-                        <div class="player-name">Hugo Blanc</div>
-                        <div class="player-role">Ailier / Arrière</div>
-                    </div>
+                <div class="player-grid" id="backs-grid">
+                    <!-- Rempli par JavaScript -->
                 </div>
             </div>
         </section>
@@ -228,6 +188,45 @@
                         if (lm.summary) {
                             // Convertir le markdown très basique (**texte** en <strong>texte</strong>)
                             currentSummary = lm.summary.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                        }
+                    }
+
+                    // Dynamisation du prochain match
+                    if(data.next_match) {
+                        const nm = data.next_match;
+                        const dateEl = document.getElementById('next-match-date');
+                        const teamsEl = document.getElementById('next-match-teams');
+                        const btnEl = document.getElementById('next-match-btn');
+                        if (dateEl && nm.date) dateEl.textContent = `${nm.date} (À venir)`;
+                        if (teamsEl && (nm.team_home || nm.team_away)) {
+                            teamsEl.innerHTML = `${nm.team_home || ""} <span class="match-vs">VS</span> ${nm.team_away || ""}`;
+                        }
+                        if (btnEl && nm.program_link) {
+                            btnEl.onclick = () => window.location.href = nm.program_link;
+                        }
+                    }
+
+                    // Dynamisation du trombinoscope des joueurs
+                    if(data.players) {
+                        const renderPlayerCard = (p) => {
+                            const photoStyle = p.photo ? `style="background-image: url('${p.photo}'); background-size: cover; background-position: center;"` : '';
+                            return `
+                                <div class="player-card">
+                                    <div class="player-photo" ${photoStyle}></div>
+                                    <div class="player-name">${p.name}</div>
+                                    <div class="player-role">${p.role}</div>
+                                </div>
+                            `;
+                        };
+
+                        const forwardsGrid = document.getElementById('forwards-grid');
+                        if(forwardsGrid && data.players.forwards) {
+                            forwardsGrid.innerHTML = data.players.forwards.map(renderPlayerCard).join('');
+                        }
+
+                        const backsGrid = document.getElementById('backs-grid');
+                        if(backsGrid && data.players.backs) {
+                            backsGrid.innerHTML = data.players.backs.map(renderPlayerCard).join('');
                         }
                     }
                 })

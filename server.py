@@ -8,8 +8,14 @@ from email.message import EmailMessage
 from flask import Flask, request, jsonify, session, send_from_directory
 from werkzeug.security import check_password_hash
 
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
 app = Flask(__name__, static_folder='.', static_url_path='')
-app.secret_key = 'super_secret_bec_rugby_key' # In prod, read from env
+app.secret_key = os.environ.get('FLASK_SECRET_KEY', 'dev_fallback_secret_key')
 
 ADMIN_FILE = 'admins.json'
 DATA_FILE = 'site_data.json'
@@ -37,7 +43,7 @@ def login():
             log_error("admins.json not found")
             return jsonify({"error": "Configuration error"}), 500
 
-        with open(ADMIN_FILE, 'r') as f:
+        with open(ADMIN_FILE, 'r', encoding='utf-8') as f:
             admins = json.load(f)
 
         for admin in admins:
@@ -83,18 +89,23 @@ def save_carpool():
         if 'carpools' not in site_data:
             site_data['carpools'] = []
             
+        # Générer un ID unique, valider les places et initialiser les réservations
+        carpool_data['id'] = str(uuid.uuid4())
+        carpool_data['seats'] = max(0, int(carpool_data.get('seats', 1)))
+        carpool_data['reservations'] = []
+            
         site_data['carpools'].insert(0, carpool_data)
 
         with open(DATA_FILE, 'w', encoding='utf-8') as f:
             json.dump(site_data, f, ensure_ascii=False, indent=4)
             
-        return jsonify({"success": True})
+        return jsonify({"success": True, "carpool": carpool_data})
     except Exception as e:
         log_error(f"Error saving carpool: {str(e)}")
         return jsonify({"error": "Failed to save carpool"}), 500
 
-@app.route('/api/carpool/reserve/<int:idx>', methods=['POST'])
-def reserve_carpool(idx):
+@app.route('/api/carpool/reserve/<string:carpool_id>', methods=['POST'])
+def reserve_carpool(carpool_id):
     try:
         req_data = request.json
         if not os.path.exists(DATA_FILE):
@@ -103,14 +114,27 @@ def reserve_carpool(idx):
         with open(DATA_FILE, 'r', encoding='utf-8') as f:
             site_data = json.load(f)
             
-        if 'carpools' not in site_data or idx < 0 or idx >= len(site_data['carpools']):
-            return jsonify({"error": "Invalid carpool index"}), 400
+        if 'carpools' not in site_data:
+            return jsonify({"error": "No carpools available"}), 404
             
-        carpool = site_data['carpools'][idx]
+        # Recherche par identifiant unique (avec fallback par index pour rétrocompatibilité)
+        carpool = None
+        for cp in site_data['carpools']:
+            if str(cp.get('id')) == str(carpool_id):
+                carpool = cp
+                break
+                
+        if carpool is None and carpool_id.isdigit():
+            idx = int(carpool_id)
+            if 0 <= idx < len(site_data['carpools']):
+                carpool = site_data['carpools'][idx]
+                
+        if carpool is None:
+            return jsonify({"error": "Annonce introuvable"}), 404
+            
         seats = int(carpool.get('seats', 0))
-        
         if seats <= 0:
-            return jsonify({"error": "Complet"}), 400
+            return jsonify({"error": "Ce trajet est complet"}), 400
             
         if 'reservations' not in carpool:
             carpool['reservations'] = []
@@ -119,10 +143,12 @@ def reserve_carpool(idx):
             "name": req_data.get('name'),
             "contact": req_data.get('contact')
         })
-        carpool['seats'] = seats - 1
+        carpool['seats'] = max(0, seats - 1)
         
         with open(DATA_FILE, 'w', encoding='utf-8') as f:
             json.dump(site_data, f, ensure_ascii=False, indent=4)
+            
+        raw_date = carpool.get('raw_date')
             
         # Envoi de l'email au créateur de l'annonce
         creator_contact = carpool.get('contact', '')
@@ -132,10 +158,11 @@ def reserve_carpool(idx):
                 carpool.get('route', ''), 
                 carpool.get('date', ''), 
                 req_data.get('name'), 
-                req_data.get('contact')
+                req_data.get('contact'),
+                raw_date=raw_date
             )
             
-        # Envoi de l'email de confirmation à la personne qui réserve (le passager)
+        # Envoi de l'email de confirmation au passager
         passenger_contact = req_data.get('contact', '')
         if '@' in passenger_contact:
             send_passenger_email(
@@ -143,7 +170,8 @@ def reserve_carpool(idx):
                 carpool.get('route', ''),
                 carpool.get('date', ''),
                 carpool.get('name', ''),
-                carpool.get('contact', '')
+                carpool.get('contact', ''),
+                raw_date=raw_date
             )
             
         return jsonify({"success": True})
@@ -151,13 +179,67 @@ def reserve_carpool(idx):
         log_error(f"Error reserving carpool: {str(e)}")
         return jsonify({"error": "Failed to reserve carpool"}), 500
 
+@app.route('/api/support', methods=['POST'])
+def save_support_message():
+    try:
+        req_data = request.json or {}
+        name = req_data.get('name', '').strip()
+        subject = req_data.get('subject', '').strip()
+        message = req_data.get('message', '').strip()
+        public_post = bool(req_data.get('public_post', False))
+
+        if not name or not message:
+            return jsonify({"error": "Nom et message obligatoires"}), 400
+
+        if not os.path.exists(DATA_FILE):
+            return jsonify({"error": "No data file"}), 500
+
+        with open(DATA_FILE, 'r', encoding='utf-8') as f:
+            site_data = json.load(f)
+
+        if 'support_messages' not in site_data:
+            site_data['support_messages'] = []
+
+        new_msg = {
+            "id": str(uuid.uuid4()),
+            "date": datetime.now().strftime("%d/%m/%Y à %Hh%M"),
+            "name": name,
+            "subject": subject,
+            "message": message,
+            "public_post": public_post
+        }
+
+        site_data['support_messages'].insert(0, new_msg)
+
+        with open(DATA_FILE, 'w', encoding='utf-8') as f:
+            json.dump(site_data, f, ensure_ascii=False, indent=4)
+
+        return jsonify({"success": True, "message": new_msg})
+    except Exception as e:
+        log_error(f"Error saving support message: {str(e)}")
+        return jsonify({"error": "Failed to save support message"}), 500
+
 @app.route('/api/data', methods=['POST'])
 def save_data():
     if not session.get('admin_logged_in'):
         return jsonify({"error": "Unauthorized"}), 401
     
     try:
-        new_data = request.json
+        new_data = request.json or {}
+
+        # Correction automatique de l'intégrité du classement
+        if 'ranking' in new_data and isinstance(new_data['ranking'], list):
+            for index, team in enumerate(new_data['ranking']):
+                team['pos'] = index + 1
+                try:
+                    team['pts'] = int(team.get('pts', 0))
+                except (ValueError, TypeError):
+                    team['pts'] = 0
+                try:
+                    team['j'] = int(team.get('j', 0))
+                except (ValueError, TypeError):
+                    team['j'] = 0
+
         with open(DATA_FILE, 'w', encoding='utf-8') as f:
             json.dump(new_data, f, ensure_ascii=False, indent=4)
         return jsonify({"success": True})
@@ -165,9 +247,31 @@ def save_data():
         log_error(f"Error saving data: {str(e)}")
         return jsonify({"error": "Failed to save data"}), 500
 
-def create_ical(route, date_str, res_name, res_contact):
+def create_ical(route, date_str, res_name, res_contact, raw_date=None):
     now = datetime.utcnow().strftime("%Y%m%dT%H%M%SZ")
-    tomorrow = (datetime.utcnow() + timedelta(days=1)).strftime("%Y%m%dT120000Z") # Faute de date structurée, on met +1 jour
+    
+    dtstart_str = None
+    dtend_str = None
+    if raw_date:
+        try:
+            clean_raw = str(raw_date).strip().replace(' ', 'T')
+            if len(clean_raw) == 16:
+                dt_start = datetime.strptime(clean_raw, "%Y-%m-%dT%H:%M")
+            else:
+                dt_start = datetime.fromisoformat(clean_raw)
+            dt_end = dt_start + timedelta(hours=2)
+            dtstart_str = dt_start.strftime("%Y%m%dT%H%M%S")
+            dtend_str = dt_end.strftime("%Y%m%dT%H%M%S")
+        except Exception as e:
+            log_error(f"Erreur parsing raw_date '{raw_date}': {e}")
+            dtstart_str = None
+
+    if not dtstart_str:
+        dt_start = datetime.utcnow() + timedelta(days=1)
+        dt_end = dt_start + timedelta(hours=2)
+        dtstart_str = dt_start.strftime("%Y%m%dT%H%M%SZ")
+        dtend_str = dt_end.strftime("%Y%m%dT%H%M%SZ")
+
     uid = str(uuid.uuid4())
     ical = f"""BEGIN:VCALENDAR
 VERSION:2.0
@@ -175,22 +279,22 @@ PRODID:-//BEC Rugby//Covoiturage//FR
 BEGIN:VEVENT
 UID:{uid}
 DTSTAMP:{now}
-DTSTART:{tomorrow}
+DTSTART:{dtstart_str}
+DTEND:{dtend_str}
 SUMMARY:Covoiturage: {route}
 DESCRIPTION:Réservation de {res_name} ({res_contact}). Date prévue : {date_str}
 END:VEVENT
 END:VCALENDAR"""
     return ical
 
-def send_recap_email(to_email, route, date_str, res_name, res_contact):
-    # /!\ A CONFIGURER /!\
-    SMTP_SERVER = "smtp.gmail.com"
-    SMTP_PORT = 587
-    SMTP_USER = "anakin9747@gmail.com" # <-- Remplacer par ta vraie adresse
-    SMTP_PASS = "mugzmylcpftafhtv"    # <-- Remplacer par ton vrai mot de passe d'application
+def send_recap_email(to_email, route, date_str, res_name, res_contact, raw_date=None):
+    SMTP_SERVER = os.environ.get("SMTP_SERVER", "smtp.gmail.com")
+    SMTP_PORT = int(os.environ.get("SMTP_PORT", 587))
+    SMTP_USER = os.environ.get("SMTP_USER", "")
+    SMTP_PASS = os.environ.get("SMTP_PASS", "")
 
-    if SMTP_USER == "ton_email@gmail.com":
-        log_error("Email non configuré. Envoi ignoré.")
+    if not SMTP_USER or not SMTP_PASS or SMTP_USER == "ton_email@gmail.com":
+        log_error("SMTP non configuré (SMTP_USER ou SMTP_PASS manquant). Envoi d'email ignoré.")
         return
 
     msg = EmailMessage()
@@ -200,7 +304,7 @@ def send_recap_email(to_email, route, date_str, res_name, res_contact):
 
     msg.set_content(f"Bonjour,\n\nUne nouvelle personne a réservé pour votre trajet !\n\nTrajet : {route}\nDate : {date_str}\n\nCoordonnées du passager :\nNom : {res_name}\nContact : {res_contact}\n\nMerci,\nLe BEC Rugby")
 
-    ical_data = create_ical(route, date_str, res_name, res_contact)
+    ical_data = create_ical(route, date_str, res_name, res_contact, raw_date=raw_date)
     msg.add_attachment(ical_data.encode('utf-8'), maintype='text', subtype='calendar', filename='covoiturage.ics')
 
     try:
@@ -212,13 +316,14 @@ def send_recap_email(to_email, route, date_str, res_name, res_contact):
     except Exception as e:
         log_error(f"Erreur envoi email: {e}")
 
-def send_passenger_email(to_email, route, date_str, driver_name, driver_contact):
-    SMTP_SERVER = "smtp.gmail.com"
-    SMTP_PORT = 587
-    SMTP_USER = "anakin9747@gmail.com" 
-    SMTP_PASS = "mugzmylcpftafhtv"    
+def send_passenger_email(to_email, route, date_str, driver_name, driver_contact, raw_date=None):
+    SMTP_SERVER = os.environ.get("SMTP_SERVER", "smtp.gmail.com")
+    SMTP_PORT = int(os.environ.get("SMTP_PORT", 587))
+    SMTP_USER = os.environ.get("SMTP_USER", "")
+    SMTP_PASS = os.environ.get("SMTP_PASS", "")
 
-    if SMTP_USER == "ton_email@gmail.com":
+    if not SMTP_USER or not SMTP_PASS or SMTP_USER == "ton_email@gmail.com":
+        log_error("SMTP non configuré (SMTP_USER ou SMTP_PASS manquant). Envoi d'email passager ignoré.")
         return
 
     msg = EmailMessage()
@@ -228,8 +333,7 @@ def send_passenger_email(to_email, route, date_str, driver_name, driver_contact)
 
     msg.set_content(f"Bonjour,\n\nVotre réservation de covoiturage a bien été prise en compte !\n\nTrajet : {route}\nDate : {date_str}\n\nN'oubliez pas de contacter le créateur de l'annonce pour l'organisation :\nNom : {driver_name}\nContact : {driver_contact}\n\nMerci,\nLe BEC Rugby")
 
-    # On peut aussi ajouter le .ical pour le passager
-    ical_data = create_ical(route, date_str, driver_name, driver_contact)
+    ical_data = create_ical(route, date_str, driver_name, driver_contact, raw_date=raw_date)
     msg.add_attachment(ical_data.encode('utf-8'), maintype='text', subtype='calendar', filename='covoiturage.ics')
 
     try:

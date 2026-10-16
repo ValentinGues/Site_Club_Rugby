@@ -90,8 +90,11 @@
             fetch('/api/data')
             .then(res => res.json())
             .then(data => {
-                if(data.carpools && data.carpools[carpoolId]) {
-                    const cp = data.carpools[carpoolId];
+                const carpools = data.carpools || [];
+                const cp = carpools.find(c => String(c.id) === String(carpoolId)) || 
+                           (carpoolId && !isNaN(carpoolId) ? carpools[parseInt(carpoolId, 10)] : null);
+
+                if(cp) {
                     if(parseInt(cp.seats, 10) > 0) {
                         const typeLabel = cp.type === 'offer' ? 'Proposé par' : 'Recherche par';
                         document.getElementById('carpool-details').innerHTML = `

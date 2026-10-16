@@ -36,6 +36,7 @@
                 <button class="tab-btn" data-target="tab-news">Actualités</button>
                 <button class="tab-btn" data-target="tab-photos">Albums Photos</button>
                 <button class="tab-btn" data-target="tab-carpool" style="background-color: var(--secondary-gold); color: black;">Covoiturages</button>
+                <button class="tab-btn" data-target="tab-support">Support & FAQ</button>
             </div>
 
             <div class="tab-content active" id="tab-score">
@@ -64,6 +65,18 @@
                 <div class="form-group">
                     <label>Résumé du dernier match</label>
                     <textarea id="score-summary" rows="4" style="padding:8px; border:1px solid #ccc; border-radius:4px; font-family:inherit;"></textarea>
+                </div>
+
+                <h3 style="margin-top: 25px;">Prochain Match</h3>
+                <div class="form-group">
+                    <label>Date & Heure (ex: Dimanche 04 Oct. - 15h30)</label>
+                    <input type="text" id="next-match-date" placeholder="Ex: Dimanche 04 Oct. - 15h30">
+                    <label>Équipe Domicile</label>
+                    <input type="text" id="next-team-home" placeholder="Ex: RAC Angérien">
+                    <label>Équipe Extérieur</label>
+                    <input type="text" id="next-team-away" placeholder="Ex: Bordeaux EC">
+                    <label>Lien du programme du match</label>
+                    <input type="text" id="next-program-link" placeholder="Ex: # ou lien PDF/billetterie">
                 </div>
             </div>
 
@@ -129,6 +142,26 @@
                 <h3>Modération du Covoiturage</h3>
                 <p style="font-size: 14px; opacity: 0.8; margin-bottom: 20px;">Voici les annonces publiées par les utilisateurs. Vous pouvez supprimer celles qui sont passées ou obsolètes.</p>
                 <div id="admin-carpool-list"></div>
+            </div>
+
+            <div class="tab-content" id="tab-support">
+                <h3>Messages de Contact reçus</h3>
+                <p style="font-size: 14px; opacity: 0.8; margin-bottom: 15px;">Demandes envoyées depuis la page Support.</p>
+                <div id="admin-support-list" style="margin-bottom: 30px;"></div>
+
+                <h3>Gestion de la FAQ / Forum Public</h3>
+                <div id="admin-faq-list" style="margin-bottom: 20px;"></div>
+                
+                <div class="form-group" style="background: #e8e8e8;">
+                    <h4>Ajouter une Question / Réponse</h4>
+                    <label>Question</label>
+                    <input type="text" id="new-faq-question" placeholder="Ex: Quels sont les horaires d'entraînement ?">
+                    <label>Rôle de l'auteur (ex: Gestionnaire Sportif, Secrétariat, Boutique)</label>
+                    <input type="text" id="new-faq-role" placeholder="Ex: Secrétariat">
+                    <label>Réponse</label>
+                    <textarea id="new-faq-answer" rows="3" placeholder="Détaillez la réponse officielle..."></textarea>
+                    <button id="btn-add-faq" class="btn-join" style="margin-top:10px;">Ajouter cette question à la FAQ</button>
+                </div>
             </div>
 
             <div class="dashboard-actions" style="margin-top: 30px; text-align: center;">

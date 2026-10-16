@@ -112,7 +112,8 @@
                 type: document.getElementById('cp-type').value,
                 route: routeComplet,
                 date: formattedDate,
-                seats: document.getElementById('cp-seats').value,
+                raw_date: rawDate,
+                seats: parseInt(document.getElementById('cp-seats').value, 10) || 1,
                 contact: document.getElementById('cp-contact').value
             };
 
