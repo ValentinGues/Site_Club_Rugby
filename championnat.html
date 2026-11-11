@@ -13,8 +13,8 @@
         rel="stylesheet">
 
     <!-- Styles -->
-    <link rel="stylesheet" href="style.css?v=10">
-    <link rel="stylesheet" href="championnat.css?v=3">
+    <link rel="stylesheet" href="style.css?v=13">
+    <link rel="stylesheet" href="championnat.css?v=4">
 </head>
 
 <body>
@@ -36,8 +36,7 @@
             <a href="support.html">SUPPORT</a>
         </nav>
         <div class="header-cta">
-            <button class="btn-join"
-                onclick="window.location.href='https://www.helloasso.com/associations/bec-rugby'">REJOINDRE</button>
+            <a href="https://www.helloasso.com/associations/bec-rugby" class="btn-join">REJOINDRE</a>
             <span class="hello-asso">HelloAsso</span>
         </div>
     </header>
@@ -45,58 +44,85 @@
     <main class="page-container">
 
         <div class="page-header">
-            <h1 class="page-title">SUIVI DU CHAMPIONNAT</h1>
-            <p class="page-subtitle">Régionale 1 - Saison 2026/2027</p>
+            <h1 class="page-title" id="page-title">SUIVI DU CHAMPIONNAT — SÉNIORS</h1>
+            <p class="page-subtitle" id="page-subtitle">Championnat Régionale 1 - Ligue Nouvelle-Aquitaine</p>
         </div>
 
-        <!-- HUB INTERACTIF : Classement et Calendrier -->
+        <!-- BARRE D'ONGLETS DES SECTIONS SPORTIVES -->
+        <div class="section-tabs" id="section-tabs">
+            <!-- Rempli dynamiquement par championnat.js -->
+        </div>
+
+        <!-- ENCART PRÉSENTATION, HORAIRES & ADRESSE D'ENTRAÎNEMENT -->
+        <section class="glass-panel section-details-panel" id="section-details-panel">
+            <h2 id="section-details-title">PRÉSENTATION DE LA SECTION</h2>
+            <p class="section-presentation-text" id="section-presentation-text">
+                Chargement de la présentation de la section...
+            </p>
+            <div class="section-practical-info">
+                <div class="practical-item">
+                    <span class="practical-label">&#128338; HORAIRES D'ENTRAÎNEMENT</span>
+                    <span class="practical-value" id="section-schedule">—</span>
+                </div>
+                <div class="practical-item">
+                    <span class="practical-label">&#128205; LIEU &amp; ADRESSE DES ENTRAÎNEMENTS</span>
+                    <span class="practical-value" id="section-address">—</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- HUB INTERACTIF : Classement / Infos Section et Calendrier -->
         <section class="hub-section">
 
-            <!-- CLASSEMENT -->
-            <div class="glass-panel hub-panel ranking-panel">
-                <h2>CLASSEMENT RÉGIONALE 1</h2>
+            <!-- PANNEAU DE GAUCHE : CLASSEMENT (Séniors) OU INFOS COMPÉTITION (Autres sections) -->
+            <div class="glass-panel hub-panel ranking-panel" id="ranking-panel">
+                <h2 id="left-panel-title">CLASSEMENT RÉGIONALE 1</h2>
 
-                <table class="ranking-table">
-                    <thead>
-                        <tr>
-                            <th>Pos</th>
-                            <th>Logo</th>
-                            <th>Équipe</th>
-                            <th>Pts</th>
-                            <th>J</th>
-                            <th>Diff</th>
-                        </tr>
-                    </thead>
-                    <tbody id="public-ranking-body">
-                        <!-- Rempli par JavaScript -->
-                    </tbody>
-                </table>
+                <div id="ranking-table-wrapper">
+                    <table class="ranking-table">
+                        <thead>
+                            <tr>
+                                <th>Pos</th>
+                                <th>Logo</th>
+                                <th>Équipe</th>
+                                <th>Pts</th>
+                                <th>J</th>
+                                <th>Diff</th>
+                            </tr>
+                        </thead>
+                        <tbody id="public-ranking-body">
+                            <!-- Rempli par JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
 
+                <div id="section-competition-info" class="section-competition-info hidden">
+                    <!-- Rempli par JavaScript pour les sections Féminines, Jeunes et École de Rugby -->
+                </div>
             </div>
 
-            <!-- CALENDRIER -->
-            <!-- CALENDRIER -->
+            <!-- PANNEAU DE DROITE : CALENDRIER & RÉSULTATS -->
             <div class="glass-panel hub-panel calendar-panel">
-                <h2>CALENDRIER & RÉSULTATS</h2>
+                <h2 id="calendar-panel-title">CALENDRIER &amp; RÉSULTATS</h2>
 
                 <div class="match-list">
-                    <!-- Match Passé -->
-                    <!-- Match Passé Dynamique -->
+                    <!-- Dernier Match / Plateau Dynamique -->
                     <div class="match-card past-match" id="past-match-container">
-                        <div class="match-date">Match précédent</div>
-                        <div class="match-teams" id="past-match-teams">Bordeaux EC <span class="match-score lose">33 - 37</span> US Bouscataise</div>
+                        <div class="match-date" id="past-match-label">Dernier match / rencontre</div>
+                        <div class="match-teams" id="past-match-teams">Chargement...</div>
                         <div class="match-actions">
-                            <button class="btn-sm btn-outline" onclick="showSummary()">Lire le résumé</button>
+                            <button class="btn-sm btn-outline" id="btn-show-summary">Lire le résumé</button>
                         </div>
                     </div>
 
-                    <!-- Match Futur Dynamique -->
+                    <!-- Prochain Match / Tournoi Dynamique -->
                     <div class="match-card future-match" id="next-match-container">
-                        <div class="match-date" id="next-match-date">Dimanche 04 Oct. - 15h30 (À venir)</div>
-                        <div class="match-teams" id="next-match-teams">RAC Angérien <span class="match-vs">VS</span> Bordeaux EC</div>
+                        <div class="match-date" id="next-match-date">À venir</div>
+                        <div class="match-location" id="next-match-location"></div>
+                        <div class="match-teams" id="next-match-teams">Chargement...</div>
                         <div class="match-actions">
-                            <button class="btn-sm btn-primary" id="next-match-btn" onclick="window.location.href='#'">Programme du match</button>
-                            <button class="btn-sm btn-carpool" onclick="window.location.href='vie-du-club.html#covoiturage'">Covoiturage</button>
+                            <a href="#" class="btn-sm btn-primary" id="next-match-btn">Programme du match</a>
+                            <a href="vie-du-club.html#covoiturage" class="btn-sm btn-carpool">Covoiturage</a>
                         </div>
                     </div>
                 </div>
@@ -105,8 +131,8 @@
         </section>
 
         <!-- TROMBINOSCOPE DYNAMIQUE -->
-        <section class="trombinoscope-section">
-            <h2 class="section-title">EFFECTIF SÉNIOR</h2>
+        <section class="trombinoscope-section" id="trombinoscope-section">
+            <h2 class="section-title" id="trombinoscope-title">EFFECTIF SÉNIOR</h2>
 
             <div class="position-group">
                 <h3>LES AVANTS</h3>
@@ -126,11 +152,11 @@
     </main>
 
     <!-- Modal pour le résumé de match -->
-    <div id="summary-modal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center;">
-        <div class="modal-content" style="background: var(--bg-darker); padding: 30px; border-radius: 10px; border: 1px solid var(--primary-gold); max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto; position: relative;">
-            <button onclick="closeSummary()" style="position: absolute; top: 15px; right: 15px; background: transparent; border: none; color: white; font-size: 24px; cursor: pointer;">&times;</button>
-            <h2 style="color: var(--primary-gold); margin-top: 0; font-family: 'Oswald', sans-serif;">RÉSUMÉ DU MATCH</h2>
-            <div id="summary-content" style="font-size: 16px; line-height: 1.6; color: white; font-family: 'Inter', sans-serif; white-space: pre-wrap;">
+    <div id="summary-modal" class="summary-modal">
+        <div class="summary-modal-content">
+            <button id="btn-close-summary" class="summary-close-btn" aria-label="Fermer">&times;</button>
+            <h2 class="summary-modal-title">RÉSUMÉ DE LA RENCONTRE</h2>
+            <div id="summary-content" class="summary-modal-body">
                 <!-- Rempli par JS -->
             </div>
         </div>
@@ -148,107 +174,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/ScrollTrigger.min.js"></script>
     <script type="module" src="app.js?v=3"></script>
-    <script>
-        let currentSummary = "Aucun résumé disponible pour ce match.";
-
-        document.addEventListener('DOMContentLoaded', () => {
-            fetch('/api/data')
-                .then(res => res.json())
-                .then(data => {
-                    // Dynamisation du classement
-                    if(data.ranking) {
-                        const tbody = document.getElementById('public-ranking-body');
-                        tbody.innerHTML = '';
-                        data.ranking.forEach(team => {
-                            const isBec = team.equipe.includes("Bordeaux EC") || team.equipe === "BEC";
-                            tbody.innerHTML += `
-                                <tr class="${isBec ? 'highlight' : ''}">
-                                    <td>${team.pos}</td>
-                                    <td><img src="${team.logo}" alt="Logo" class="club-logo-sm" onerror="this.style.display='none'"></td>
-                                    <td>${isBec ? '<strong>' + team.equipe + '</strong>' : team.equipe}</td>
-                                    <td>${team.pts}</td>
-                                    <td>${team.j}</td>
-                                    <td>${team.diff}</td>
-                                </tr>
-                            `;
-                        });
-                    }
-
-                    // Dynamisation du dernier match
-                    if(data.last_match) {
-                        const lm = data.last_match;
-                        let scoreClass = 'lose';
-                        if(lm.score_home > lm.score_away) scoreClass = 'win';
-                        else if(lm.score_home === lm.score_away) scoreClass = 'draw';
-                        
-                        document.getElementById('past-match-teams').innerHTML = `
-                            ${lm.team_home} <span class="match-score ${scoreClass}">${lm.score_home} - ${lm.score_away}</span> ${lm.team_away}
-                        `;
-
-                        if (lm.summary) {
-                            // Convertir le markdown très basique (**texte** en <strong>texte</strong>)
-                            currentSummary = lm.summary.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-                        }
-                    }
-
-                    // Dynamisation du prochain match
-                    if(data.next_match) {
-                        const nm = data.next_match;
-                        const dateEl = document.getElementById('next-match-date');
-                        const teamsEl = document.getElementById('next-match-teams');
-                        const btnEl = document.getElementById('next-match-btn');
-                        if (dateEl && nm.date) dateEl.textContent = `${nm.date} (À venir)`;
-                        if (teamsEl && (nm.team_home || nm.team_away)) {
-                            teamsEl.innerHTML = `${nm.team_home || ""} <span class="match-vs">VS</span> ${nm.team_away || ""}`;
-                        }
-                        if (btnEl && nm.program_link) {
-                            btnEl.onclick = () => window.location.href = nm.program_link;
-                        }
-                    }
-
-                    // Dynamisation du trombinoscope des joueurs
-                    if(data.players) {
-                        const renderPlayerCard = (p) => {
-                            const photoStyle = p.photo ? `style="background-image: url('${p.photo}'); background-size: cover; background-position: center;"` : '';
-                            return `
-                                <div class="player-card">
-                                    <div class="player-photo" ${photoStyle}></div>
-                                    <div class="player-name">${p.name}</div>
-                                    <div class="player-role">${p.role}</div>
-                                </div>
-                            `;
-                        };
-
-                        const forwardsGrid = document.getElementById('forwards-grid');
-                        if(forwardsGrid && data.players.forwards) {
-                            forwardsGrid.innerHTML = data.players.forwards.map(renderPlayerCard).join('');
-                        }
-
-                        const backsGrid = document.getElementById('backs-grid');
-                        if(backsGrid && data.players.backs) {
-                            backsGrid.innerHTML = data.players.backs.map(renderPlayerCard).join('');
-                        }
-                    }
-                })
-                .catch(err => console.error("Erreur chargement données:", err));
-        });
-
-        window.showSummary = function() {
-            document.getElementById('summary-content').innerHTML = currentSummary;
-            document.getElementById('summary-modal').style.display = 'flex';
-        };
-
-        window.closeSummary = function() {
-            document.getElementById('summary-modal').style.display = 'none';
-        };
-        
-        // Fermer le modal en cliquant à l'extérieur
-        window.onclick = function(event) {
-            const modal = document.getElementById('summary-modal');
-            if (event.target == modal) {
-                closeSummary();
-            }
-        };
-    </script>
+    <script src="championnat.js?v=1"></script>
 </body>
+
 </html>

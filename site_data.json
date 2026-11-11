@@ -45,8 +45,125 @@
         "date": "Dimanche 04 Oct. - 15h30",
         "team_home": "RAC Angérien",
         "team_away": "Bordeaux EC",
+        "logo_home": "Logo/angerien.jpg",
+        "logo_away": "Logo/Logo_Principale.jpeg",
+        "location": "Stade Municipal, Saint-Jean-d'Angély",
         "program_link": "#"
     },
+    "sections": [
+        {
+            "id": "seniors",
+            "name": "Séniors (Régionale 1 & Réserve)",
+            "short_title": "Séniors",
+            "category_subtitle": "Championnat Régionale 1 - Ligue Nouvelle-Aquitaine",
+            "presentation": "Le groupe Séniors du Bordeaux Étudiants Club incarne l'esprit universitaire et compétitif du club. Engagées en Régionale 1 (Équipe Première et Réserve), nos équipes allient jeu de mouvement, solidarité et combativité pour porter haut les couleurs du BEC sur tous les terrains de Nouvelle-Aquitaine.",
+            "schedule": "Mercredi et Vendredi à 19h30",
+            "address": "Stade André Lasserre, Avenue du Docteur Albert Schweitzer, 33600 Pessac",
+            "last_match": {
+                "logo_away": "Logo/Le Bouscat.jpeg",
+                "logo_home": "Logo/Logo_Principale.jpeg",
+                "score_away": 37,
+                "score_home": 33,
+                "summary": "**BEC - Le Bouscat**\n\n**Début de match**\n\n* 2' : Essai de A. DELANSORNE (Le Bouscat)\n\n\n* 2' : Transformation de P. PIOT (Le Bouscat)\n\n\n* 6' : Pénalité de M. LASSERRE (BEC)\n\n\n* 8' : Pénalité de P. PIOT (Le Bouscat)\n\n\n* 15' : Pénalité de M. LASSERRE (BEC)\n\n\n* 19' : Pénalité de P. PIOT (Le Bouscat)\n\n\n* 26' : Pénalité de P. PIOT (Le Bouscat)\n\n\n* 27' : Pénalité de M. LASSERRE (BEC)\n\n\n* 38' : Essai de M. COURTOT (BEC)\n\n\n* 38' : Transformation de M. LASSERRE (BEC)\n\n\n\n**Mi-temps : 16 - 16**\n\n* 48' : Essai de M. BRUET (BEC)\n\n\n* 48' : Transformation de M. LASSERRE (BEC)\n\n\n* 64' : Carton blanc (BEC)\n\n\n* 66' : Essai de B. CUGNON DE SEVRICOURT (Le Bouscat)\n\n\n* 66' : Transformation de P. PIOT (Le Bouscat)\n\n\n* 68' : Pénalité de M. LASSERRE (BEC)\n\n\n* 70' : Essai de F. LAROUMANIE (Le Bouscat)\n\n\n* 70' : Transformation de P. PIOT (Le Bouscat)\n\n\n* 76' : Essai de B. CUGNON DE SEVRICOURT (Le Bouscat)\n\n\n* 76' : Transformation de P. PIOT (Le Bouscat)\n\n\n* 80' : Essai de E. DAVID (BEC)\n\n\n* 80' : Transformation de M. LASSERRE (BEC)\n\n\n\n**Fin de match : BEC 33 - 37 Le Bouscat**",
+                "team_away": "US BOUSCATAISE",
+                "team_home": "BEC",
+                "veo_link": "https://live.veo.co/matches/640ec5d0-aa3a-4e3c-8e9d-502acb522c24@1790509630234"
+            },
+            "next_match": {
+                "date": "Dimanche 04 Oct. - 15h30",
+                "team_home": "RAC Angérien",
+                "team_away": "Bordeaux EC",
+                "logo_home": "Logo/angerien.jpg",
+                "logo_away": "Logo/Logo_Principale.jpeg",
+                "location": "Stade Municipal, Saint-Jean-d'Angély",
+                "program_link": "#"
+            }
+        },
+        {
+            "id": "feminines",
+            "name": "Section Féminine",
+            "short_title": "Féminines",
+            "category_subtitle": "Championnat Fédéral Féminin",
+            "presentation": "Forte d'une identité étudiante et dynamique, la Section Féminine du BEC Rugby accueille les joueuses confirmées comme les débutantes. Engagées en compétition fédérale, les Lionnes du BEC cultivent l'exigence sportive et une convivialité exemplaire.",
+            "schedule": "Mardi et Jeudi à 19h30",
+            "address": "Stade André Lasserre, Avenue du Docteur Albert Schweitzer, 33600 Pessac",
+            "last_match": {
+                "team_home": "BEC Féminines",
+                "team_away": "Stade Rochelais Féminin (Espoirs)",
+                "score_home": 24,
+                "score_away": 17,
+                "logo_home": "Logo/Logo_Principale.jpeg",
+                "logo_away": "Logo/RCL.png",
+                "summary": "**BEC Féminines - Stade Rochelais**\n\nBelle victoire collective de nos joueuses à domicile grâce à quatre essais construits et une défense héroïque en fin de rencontre.\n\n**Fin de match : BEC 24 - 17 La Rochelle**",
+                "veo_link": ""
+            },
+            "next_match": {
+                "date": "Dimanche 11 Oct. - 15h00",
+                "team_home": "BEC Féminines",
+                "team_away": "SU Agen Féminin",
+                "logo_home": "Logo/Logo_Principale.jpeg",
+                "logo_away": "Logo/Cestadais.png",
+                "location": "Stade André Lasserre, Pessac",
+                "program_link": "#"
+            }
+        },
+        {
+            "id": "jeunes",
+            "name": "Pôle Jeunes (Cadets M16 & Juniors M19)",
+            "short_title": "Pôle Jeunes (M16 / M19)",
+            "category_subtitle": "Compétitions Régionales U16 & U19 - Ligue Nouvelle-Aquitaine",
+            "presentation": "Le Pôle Jeunes (Cadets M16 et Juniors M19) prépare la relève du BEC Rugby. Axé sur le perfectionnement technique, tactique et physique, il accompagne nos jeunes joueurs vers le niveau Sénior dans le respect des valeurs éducatives et citoyennes du rugby.",
+            "schedule": "Mardi et Vendredi de 18h00 à 19h30",
+            "address": "Stade André Lasserre, Avenue du Docteur Albert Schweitzer, 33600 Pessac",
+            "last_match": {
+                "team_home": "BEC Juniors M19",
+                "team_away": "RC Cestadais M19",
+                "score_home": 28,
+                "score_away": 14,
+                "logo_home": "Logo/Logo_Principale.jpeg",
+                "logo_away": "Logo/Cestadais.png",
+                "summary": "**BEC M19 - RC Cestadais M19**\n\nMatch plein de maîtrise de nos Juniors avec le bonus offensif décroché à la dernière minute.\n\n**Fin de match : BEC 28 - 14 Cestas**",
+                "veo_link": ""
+            },
+            "next_match": {
+                "date": "Samedi 10 Oct. - 15h30",
+                "team_home": "US Bouscataise M19",
+                "team_away": "BEC Juniors M19",
+                "logo_home": "Logo/Le Bouscat.jpeg",
+                "logo_away": "Logo/Logo_Principale.jpeg",
+                "location": "Stade des Écus, Le Bouscat",
+                "program_link": "#"
+            }
+        },
+        {
+            "id": "ecole-de-rugby",
+            "name": "École de Rugby (M6 à M14 - dès 4 ans)",
+            "short_title": "École de Rugby",
+            "category_subtitle": "Plateaux & Tournois Départementaux FFR (M6, M8, M10, M12, M14)",
+            "presentation": "Labellisée par la FFR, l'École de Rugby du BEC accueille les enfants dès 4 ans (Baby Rugby, M6, M8, M10, M12 et Minimes M14). Encadrés par des éducateurs diplômés, les jeunes y découvrent le plaisir du jeu, le respect, l'esprit d'équipe et la motricité en toute sécurité.",
+            "schedule": "Mercredi de 14h00 à 16h00 et Samedi de 10h00 à 12h00",
+            "address": "Stade André Lasserre, Avenue du Docteur Albert Schweitzer, 33600 Pessac",
+            "last_match": {
+                "team_home": "Plateau Départemental M12/M14",
+                "team_away": "Comité Gironde (BEC, Mérignac, Pessac)",
+                "score_home": 1,
+                "score_away": 1,
+                "logo_home": "Logo/Logo_Principale.jpeg",
+                "logo_away": "Logo/Pimpine.png",
+                "summary": "**Plateau Départemental Gironde au Stade André Lasserre**\n\nSuperbe après-midi ensoleillée avec plus de 150 jeunes joueurs réunis sur nos terrains de Pessac. De nombreux essais et un grand goûter partagé au Club House !",
+                "veo_link": ""
+            },
+            "next_match": {
+                "date": "Samedi 10 Oct. - 14h00",
+                "team_home": "Tournoi Régional EDR",
+                "team_away": "Bordeaux EC (M8 à M14)",
+                "logo_home": "Logo/Logo_Principale.jpeg",
+                "logo_away": "Logo/RCL.png",
+                "location": "Stade André Lasserre, Pessac",
+                "program_link": "#"
+            }
+        }
+    ],
     "news": [
         {
             "content": "TEst",

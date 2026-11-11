@@ -58,12 +58,20 @@ def login():
 
 @app.route('/api/logout', methods=['POST'])
 def logout():
-    session.pop('admin_logged_in', None)
-    return jsonify({"success": True})
+    try:
+        session.pop('admin_logged_in', None)
+        return jsonify({"success": True})
+    except Exception as e:
+        log_error(f"Logout error: {str(e)}")
+        return jsonify({"error": "Internal error"}), 500
 
 @app.route('/api/check_auth', methods=['GET'])
 def check_auth():
-    return jsonify({"is_admin": session.get('admin_logged_in', False)})
+    try:
+        return jsonify({"is_admin": session.get('admin_logged_in', False)})
+    except Exception as e:
+        log_error(f"Check auth error: {str(e)}")
+        return jsonify({"error": "Internal error"}), 500
 
 @app.route('/api/data', methods=['GET'])
 def get_data():
@@ -240,8 +248,15 @@ def save_data():
                 except (ValueError, TypeError):
                     team['j'] = 0
 
+        existing_data = {}
+        if os.path.exists(DATA_FILE):
+            with open(DATA_FILE, 'r', encoding='utf-8') as f:
+                existing_data = json.load(f)
+
+        existing_data.update(new_data)
+
         with open(DATA_FILE, 'w', encoding='utf-8') as f:
-            json.dump(new_data, f, ensure_ascii=False, indent=4)
+            json.dump(existing_data, f, ensure_ascii=False, indent=4)
         return jsonify({"success": True})
     except Exception as e:
         log_error(f"Error saving data: {str(e)}")
@@ -347,21 +362,25 @@ def send_passenger_email(to_email, route, date_str, driver_name, driver_contact,
 
 @app.route('/api/upload', methods=['POST'])
 def upload_file():
-    if not session.get('admin_logged_in'):
-        return jsonify({"error": "Unauthorized"}), 401
-    
-    if 'file' not in request.files:
-        return jsonify({"error": "No file part"}), 400
+    try:
+        if not session.get('admin_logged_in'):
+            return jsonify({"error": "Unauthorized"}), 401
         
-    file = request.files['file']
-    if file.filename == '':
-        return jsonify({"error": "No selected file"}), 400
-        
-    if file:
-        filename = file.filename
-        filepath = os.path.join(UPLOAD_FOLDER, filename)
-        file.save(filepath)
-        return jsonify({"success": True, "url": f"{UPLOAD_FOLDER}/{filename}"})
+        if 'file' not in request.files:
+            return jsonify({"error": "No file part"}), 400
+            
+        file = request.files['file']
+        if file.filename == '':
+            return jsonify({"error": "No selected file"}), 400
+            
+        if file:
+            filename = file.filename
+            filepath = os.path.join(UPLOAD_FOLDER, filename)
+            file.save(filepath)
+            return jsonify({"success": True, "url": f"{UPLOAD_FOLDER}/{filename}"})
+    except Exception as e:
+        log_error(f"Error uploading file: {str(e)}")
+        return jsonify({"error": "Failed to upload file"}), 500
 
 if __name__ == '__main__':
     try:

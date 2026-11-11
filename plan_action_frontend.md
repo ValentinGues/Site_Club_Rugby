@@ -1,26 +1,34 @@
 # Plan d'Implémentation Technique - Frontend "BEC Rugby"
 
 **Rédigé par :** Sous-Manager Gestion & Sous-Manager Code Frontend
-**Statut :** En attente de validation
+**Statut :** Mis à jour et implémenté en collaboration avec Adam
 
 ## 1. Initialisation de la Charte Graphique (CSS)
-*   **Polices :** Importation de la police **Oswald** (Titres) et **Inter** (Textes) depuis Google Fonts.
-*   **Variables CSS (`:root`) :** 
-    *   Bordeaux (Primary) : `#6a1e1e` (référence maquette)
+*   **Polices :** Nous importons les polices **Oswald** (Titres) et **Inter** (Textes) depuis Google Fonts.
+*   **Variables CSS (`:root`) :** Nous définissons notre palette de couleurs identitaire :
+    *   Bordeaux (Primary) : `#6a1e1e`
     *   Crème (Background UI) : `#f4f1ea`
-    *   Vert Sauge (Bouton CTA) : `#8eb897`
+    *   Vert Sauge (Bouton CTA & Accents) : `#8eb897`
 
-## 2. Structuration du Layout Global (HTML)
-*   **Header Fixe :** Création de la barre de navigation en haut de page (logo BEC, liens avec séparateurs `|`, et bouton "REJOINDRE").
-*   **Encarts de Contenu :** Ajout des éléments HTML par-dessus le canvas 3D, dans la zone de défilement existante (`.scroll-zone`) :
-    *   Widget "DERNIER MATCH".
-    *   Grand titre principal "BEC, 130 ans, Inachevable".
-    *   Texte incitatif "SCROLLER POUR EXPLORER".
-*   **Footer Fixe :** Ajout du bandeau "PARTENAIRES & SPONSORS" en bas de l'écran avec les encarts pour les logos.
+## 2. Structuration du Layout Global et de la Page d'Accueil (`index.html`)
+*   **Header Fixe :** Nous mettons en place la barre de navigation en haut de page (logo BEC, liens de navigation vers l'accueil et le suivi du championnat, et bouton d'action).
+*   **Section Héro & Grand Titre :** Par-dessus le canvas 3D (`.scroll-zone`), nous centrons parfaitement le grand titre principal affichant **"BEC"** et **"130 ANS"**, en supprimant la mention "éternelle".
+*   **Widget de Match Intelligent (JS/HTML) :** Nous développons la logique temporelle du widget de match sur la page d'accueil :
+    *   Jusqu'au mardi à 12h00 (midi), nous affichons le résultat et le score du **dernier match**.
+    *   À partir du mardi à 12h00, le script bascule automatiquement pour afficher les informations du **prochain match**.
+*   **Encart de Présentation Officielle :** Nous intégrons dans le flux de défilement un bloc de présentation mettant en valeur l'identité du club (fondé en 1897, 130 ans d'histoire, équipe fanion en Régionale 1, école de rugby dès 4 ans, et infrastructures situées à Pessac).
+*   **Grille Interactive des Sections Sportives :** En lieu et place de l'encart principal "Label Club Engagé", nous construisons une grille présentant les sections du club (**Séniors Régionale 1**, **Juniors U19 / Cadets U16**, **Féminines**, **École de Rugby M6 à M14**). Chaque carte est cliquable et renvoie vers `championnat.html?section=...`.
+*   **Mention Institutionnelle & Footer :** Nous déplaçons le **"Label Club Engagé"** en bas de page avec un style plus discret et réduit, accompagné du bandeau des partenaires et sponsors.
 
-## 3. Stylisation Premium et "Glassmorphism" (CSS)
-*   **Effet de transparence :** Application d'un effet moderne (`backdrop-filter: blur`, fond semi-transparent crème) sur les encarts (Score et Partenaires) pour qu'ils s'intègrent sans masquer l'animation 3D.
-*   **Typographie :** Stylisation du grand titre avec des ombres portées pour garantir une lisibilité optimale sur le fond texturé.
+## 3. Page de Suivi du Championnat (`championnat.html`)
+*   **Système de Filtrage et Navigation par Section :** Nous implémentons une barre de sélection permettant de filtrer dynamiquement le contenu par catégorie sportive, avec lecture automatique du paramètre d'URL `?section=...` lors de l'arrivée depuis la page d'accueil.
+*   **Encart de Présentation de la Section & Infos Pratiques :** Nous ajoutons un composant dédié en haut de vue pour détailler la section active, affichant systématiquement :
+    *   Les **horaires d'entraînement** spécifiques (ex. Séniors : Mercredi et Vendredi à 19h30 ; créneaux types dédiés pour les Juniors/Cadets, Féminines et l'École de Rugby).
+    *   L'adresse du complexe sportif : **Stade André Lasserre, Pessac**.
 
-## 4. Synchronisation GSAP et Défilement (JS)
-*   **Animation au scroll :** Utilisation de `ScrollTrigger` (déjà initialisé dans le projet) pour animer l'apparition (Fade In) et la disparition (Fade Out) des différentes sections HTML au fur et à mesure que l'utilisateur défile, complétant ainsi l'animation 3D du terrain.
+## 4. Stylisation Premium et "Glassmorphism" (CSS)
+*   **Effet de transparence :** Nous appliquons un effet moderne (`backdrop-filter: blur`, fond semi-transparent) sur les encarts de présentation, les cartes de sections et les tableaux de championnat pour préserver l'immersion visuelle.
+*   **Typographie et Alignements :** Nous assurons un centrage strict du titre héro ("BEC" / "130 ANS") et une hiérarchie visuelle claire entre les sections principales et les mentions administratives en pied de page.
+
+## 5. Synchronisation GSAP et Défilement (JS)
+*   **Animation au scroll :** Nous utilisons `ScrollTrigger` pour animer l'apparition (Fade In) et la disparition (Fade Out) des encarts HTML au fil du défilement, en parfaite synchronisation avec l'animation 3D du ballon et du terrain.

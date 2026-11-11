@@ -12,7 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Inter:wght@400;600&display=swap"
         rel="stylesheet">
 
-    <link rel="stylesheet" href="style.css?v=12">
+    <link rel="stylesheet" href="style.css?v=13">
 </head>
 
 <body>
@@ -23,7 +23,7 @@
     <!-- En-tête / Navigation -->
     <header class="main-header">
         <div class="logo">
-            <img src="Logo/Logo_Principale.jpeg" alt="Logo BEC Rugby" class="header-logo">
+            <a href="index.html"><img src="Logo/Logo_Principale.jpeg" alt="Logo BEC Rugby" class="header-logo"></a>
         </div>
         <nav class="nav-links">
             <a href="index.html" class="active">ACCUEIL</a> <span class="sep">|</span>
@@ -34,8 +34,7 @@
             <a href="support.html">SUPPORT</a>
         </nav>
         <div class="header-cta">
-            <button class="btn-join"
-                onclick="window.location.href='https://www.helloasso.com/associations/bec-rugby'">REJOINDRE</button>
+            <a href="https://www.helloasso.com/associations/bec-rugby" class="btn-join">REJOINDRE</a>
             <span class="hello-asso">HelloAsso</span>
         </div>
     </header>
@@ -46,47 +45,70 @@
         <!-- SECTION 1 : Hero (Accueil) -->
         <section class="page-section hero-section">
             <div class="score-widget">
-                <div class="match-info">DERNIER MATCH | RÉGIONALE 1</div>
-                <div class="score-details" id="live-score-container" style="min-height: 80px; display: flex; align-items: center; justify-content: center;">
-                    <div style="opacity: 0.7;">Chargement du score...</div>
+                <div class="match-info" id="widget-match-title">DERNIER MATCH | RÉGIONALE 1</div>
+                <div id="widget-match-meta" class="match-meta"></div>
+                <div class="score-details" id="live-score-container">
+                    <div class="loading-placeholder">Chargement du score...</div>
                 </div>
-                <button class="btn-live" id="btn-veo" onclick="window.location.href='#'">REGARDER LE LIVE VEO</button>
+                <button class="btn-live" id="btn-widget-action">REGARDER LE LIVE VEO</button>
             </div>
 
-            <h1 class="main-title">BEC, 130 ans, éternelle</h1>
+            <h1 class="main-title">
+                <span class="title-main">BEC</span>
+                <span class="title-sub">130 ANS</span>
+            </h1>
             <p class="scroll-prompt">SCROLLER POUR EXPLORER LE CLUB<br>↓</p>
         </section>
 
-        <!-- SECTION 2 : Appels à l'action rapides -->
-        <section class="page-section action-section">
-            <button class="btn-huge btn-championnat" onclick="window.location.href='championnat.html'">SUIVI DU
-                CHAMPIONNAT</button>
-            <button class="btn-huge btn-adhesion"
-                onclick="window.location.href='https://www.helloasso.com/associations/bec-rugby'">NOUS
-                REJOINDRE</button>
+        <!-- SECTION 2 : Présentation Officielle du Club -->
+        <section class="page-section presentation-section">
+            <div class="glass-panel club-presentation-panel">
+                <h2>130 ANS D'HISTOIRE &amp; D'ENGAGEMENT</h2>
+                <p>Fondé en 1897 au cœur de la métropole bordelaise, le Bordeaux Étudiants Club (BEC) section rugby est une institution historique et dynamique qui fête ses 130 ans cette année. Notre section rugby sénior évolue au sein du championnat de Régionale 1, en s’appuyant sur un vivier de jeunes talents locaux et sur les infrastructures de Pessac. Pour les plus petits, notre école de rugby accueille des jeunes rugbymen dès 4 ans révolus. Réunissant licenciés, dirigeants bénévoles, encadrement technique, milieu universitaire et partenaires institutionnels autour d'un objectif commun, notre saison en cours doit valider ses acquis sportifs d'ici la fin du calendrier régional, avec pour ambition de renforcer la formation à travers l'École de Rugby et de pérenniser durablement l'ancrage étudiant du club.</p>
+            </div>
         </section>
 
-        <!-- SECTION 3 : Label Engagé & Réseaux -->
+        <!-- SECTION 3 : Appels à l'action rapides -->
+        <section class="page-section action-section">
+            <a href="championnat.html" class="btn-huge btn-championnat">SUIVI DU CHAMPIONNAT</a>
+            <a href="https://www.helloasso.com/associations/bec-rugby" class="btn-huge btn-adhesion">NOUS REJOINDRE</a>
+        </section>
+
+        <!-- SECTION 4 : Nos Sections Sportives & Actualités -->
         <section class="page-section split-section">
-            <!-- Label Engagé -->
+            <!-- Nos Sections Sportives -->
             <div class="glass-panel feature-panel">
-                <h2>Label Club Engagé</h2>
-                <p>Découvrez notre engagement pour l'inclusion, le développement durable et la formation de nos jeunes
-                    talents.</p>
-                <button class="btn-secondary" onclick="window.location.href='vie-du-club.html'">En savoir plus</button>
+                <h2>Nos Sections Sportives</h2>
+                <div class="sections-list" id="home-sections-container">
+                    <div class="loading-placeholder">Chargement des sections...</div>
+                </div>
             </div>
 
             <!-- Flux Réseaux Sociaux / Actualités -->
             <div class="glass-panel feature-panel">
                 <h2>Actualités du Club</h2>
                 <div class="social-feed" id="home-news-container">
-                    <div style="opacity: 0.7;">Chargement des actualités...</div>
+                    <div class="loading-placeholder">Chargement des actualités...</div>
                 </div>
             </div>
         </section>
 
-        <!-- Espace pour continuer le scroll et voir la 3D tourner -->
-        <section class="page-section spacer-section"></section>
+        <!-- Espace pour continuer le scroll et voir la 3D tourner + Label Club Engagé discret en bas de page -->
+        <section class="page-section spacer-section">
+            <div class="engaged-banner-bottom">
+                <div class="engaged-banner-badge">Label Club Engagé FFR</div>
+                <p class="engaged-banner-text">Découvrez notre engagement pour l'inclusion, le développement durable et la formation de nos jeunes talents.</p>
+                <a href="vie-du-club.html" class="engaged-banner-link">En savoir plus &rarr;</a>
+            </div>
+        </section>
+    </div>
+
+    <!-- Modale VEO -->
+    <div id="veo-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" id="close-veo">&times;</span>
+            <iframe id="veo-iframe" src="" allowfullscreen></iframe>
+        </div>
     </div>
 
     <!-- Scripts -->
@@ -100,86 +122,8 @@
     </script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/ScrollTrigger.min.js"></script>
-    <!-- Modale VEO -->
-    <div id="veo-modal" class="modal">
-        <div class="modal-content">
-            <span class="close-modal" id="close-veo">&times;</span>
-            <iframe id="veo-iframe" src="" allowfullscreen></iframe>
-        </div>
-    </div>
-
     <script type="module" src="app.js?v=3"></script>
-    <script>
-        // Dynamisation de l'accueil
-        document.addEventListener('DOMContentLoaded', () => {
-            fetch('/api/data')
-                .then(res => res.json())
-                .then(data => {
-                    if(data.last_match) {
-                        document.getElementById('live-score-container').innerHTML = `
-                            <div class="team">
-                                <img src="${data.last_match.logo_home}" alt="Logo" class="team-logo-img">
-                                <span class="team-name" style="text-transform: uppercase;">${data.last_match.team_home.replace(' ', '<br>')}</span>
-                            </div>
-                            <div class="score" style="color: #ff4c4c;">${data.last_match.score_home} - ${data.last_match.score_away}</div>
-                            <div class="team">
-                                <span class="team-name" style="text-align: right; margin-right: 15px; text-transform: uppercase;">${data.last_match.team_away.replace(' ', '<br>')}</span>
-                                <img src="${data.last_match.logo_away}" alt="Logo" class="team-logo-img">
-                            </div>
-                        `;
-                        
-                        // Gestion du clic pour ouvrir la modale VEO
-                        document.getElementById('btn-veo').onclick = (e) => {
-                            e.preventDefault();
-                            const veoLink = data.last_match.veo_link;
-                            // Si c'est un lien iframe (ou youtube), on l'assigne à la source
-                            // Si ce n'est pas fourni, on évite d'ouvrir une modale vide
-                            if (veoLink && veoLink !== '#' && veoLink !== '') {
-                                document.getElementById('veo-iframe').src = veoLink;
-                                document.getElementById('veo-modal').style.display = 'flex';
-                            } else {
-                                alert('Le lien du live n\'est pas encore disponible.');
-                            }
-                        };
-                    }
-
-                    // Actualités (Accueil)
-                    const homeNewsContainer = document.getElementById('home-news-container');
-                    if(data.news && data.news.length > 0) {
-                        homeNewsContainer.innerHTML = '';
-                        // Prendre au maximum les 3 dernières actualités pour la page d'accueil
-                        const topNews = data.news.slice(0, 3);
-                        topNews.forEach(n => {
-                            let imgHtml = n.image ? `<img src="${n.image}" style="width:100%; border-radius:4px; margin-bottom:5px;">` : '';
-                            homeNewsContainer.innerHTML += `
-                                <div class="post">
-                                    ${imgHtml}
-                                    <strong>${n.date} :</strong> ${n.title}
-                                    <div style="font-size: 12px; margin-top: 5px; opacity: 0.8;">${n.content}</div>
-                                </div>
-                            `;
-                        });
-                    } else {
-                        homeNewsContainer.innerHTML = '<div style="opacity: 0.7;">Aucune actualité pour le moment.</div>';
-                    }
-                })
-                .catch(err => console.error("Erreur chargement données:", err));
-
-            // Fermeture de la modale
-            document.getElementById('close-veo').onclick = () => {
-                document.getElementById('veo-modal').style.display = 'none';
-                document.getElementById('veo-iframe').src = ''; // stop vidéo
-            };
-            
-            // Fermer si clic en dehors du lecteur
-            window.onclick = (event) => {
-                const modal = document.getElementById('veo-modal');
-                if (event.target == modal) {
-                    modal.style.display = 'none';
-                    document.getElementById('veo-iframe').src = '';
-                }
-            };
-        });
-    </script>
+    <script src="home.js?v=1"></script>
 </body>
+
 </html>
