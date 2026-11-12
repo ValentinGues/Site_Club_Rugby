@@ -1,6 +1,8 @@
 // Logique JavaScript dédiée à la page Suivi du Championnat (championnat.html)
 
 document.addEventListener('DOMContentLoaded', () => {
+    const ALLOWED_SECTION_IDS = ['seniors', 'm19', 'm16', 'ecole-de-rugby'];
+
     let clubData = {};
     let currentSectionId = 'seniors';
     let currentSummary = 'Aucun résumé disponible pour cette rencontre.';
@@ -52,10 +54,21 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    function getOrderedOfficialSections(sections) {
+        if (!Array.isArray(sections)) return [];
+        return ALLOWED_SECTION_IDS
+            .map(id => sections.find(sec => sec && sec.id === id))
+            .filter(Boolean);
+    }
+
     function getInitialSectionId(sections) {
         const params = new URLSearchParams(window.location.search);
         const requested = params.get('section');
-        if (requested && sections && sections.some(s => s.id === requested)) {
+        if (
+            requested &&
+            ALLOWED_SECTION_IDS.includes(requested) &&
+            sections.some(s => s.id === requested)
+        ) {
             return requested;
         }
         return 'seniors';
@@ -213,38 +226,38 @@ document.addEventListener('DOMContentLoaded', () => {
             if (rankingTableWrapper) rankingTableWrapper.classList.add('hidden');
             if (sectionCompInfoEl) {
                 sectionCompInfoEl.classList.remove('hidden');
-                if (section.id === 'feminines') {
-                    if (leftPanelTitleEl) leftPanelTitleEl.textContent = 'COMPÉTITION FÉMININE';
+                if (section.id === 'm19') {
+                    if (leftPanelTitleEl) leftPanelTitleEl.textContent = 'COMPÉTITION JUNIORS M19';
                     sectionCompInfoEl.innerHTML = `
                         <div class="comp-info-card">
-                            <h3>Championnat Fédéral Féminin</h3>
-                            <p>Les Lionnes du BEC Rugby évoluent au sein du Championnat Fédéral Féminin de la Ligue Nouvelle-Aquitaine. Le groupe associe joueuses universitaires et licenciées passionnées autour d'un projet sportif ambitieux.</p>
+                            <h3>Championnat Régional U19 (Ligue Nouvelle-Aquitaine)</h3>
+                            <p>La catégorie Juniors M19 constitue l'antichambre directe du groupe Sénior. Nos joueurs disputent le championnat régional U19 de la Ligue Nouvelle-Aquitaine avec un projet de jeu ambitieux et formateur.</p>
                             <div class="comp-badges-list">
-                                <span class="comp-badge">Fédérale Féminine</span>
-                                <span class="comp-badge">Rugby à XV &amp; X</span>
-                                <span class="comp-badge">Ouvert aux débutantes &amp; confirmées</span>
-                            </div>
-                        </div>
-                        <div class="comp-info-card">
-                            <h3>Rejoindre les Féminines</h3>
-                            <p>Les séances d'essai sont ouvertes en début de saison les mardis et jeudis soir à 19h30 au Stade André Lasserre à Pessac.</p>
-                        </div>
-                    `;
-                } else if (section.id === 'jeunes') {
-                    if (leftPanelTitleEl) leftPanelTitleEl.textContent = 'CATÉGORIES CADETS & JUNIORS';
-                    sectionCompInfoEl.innerHTML = `
-                        <div class="comp-info-card">
-                            <h3>Compétitions Régionales U16 &amp; U19</h3>
-                            <p>Le Pôle Jeunes engage deux catégories en championnat régional Nouvelle-Aquitaine : les <strong>Cadets M16</strong> et les <strong>Juniors M19</strong>, véritables tremplins vers l'équipe fanion Sénior.</p>
-                            <div class="comp-badges-list">
-                                <span class="comp-badge">Cadets M16 (U16)</span>
                                 <span class="comp-badge">Juniors M19 (U19)</span>
+                                <span class="comp-badge">Rugby à XV</span>
                                 <span class="comp-badge">Ligue Nouvelle-Aquitaine</span>
                             </div>
                         </div>
                         <div class="comp-info-card">
-                            <h3>Accompagnement &amp; Formation</h3>
-                            <p>Préparation physique adaptée, suivi technique par poste et passerelle directe avec le groupe Sénior tout au long de la saison.</p>
+                            <h3>Accompagnement &amp; Passerelle Sénior</h3>
+                            <p>Préparation physique encadrée, perfectionnement par poste et passerelle directe avec le groupe Sénior. Les entraînements ont lieu les mardis et vendredis de 18h30 à 20h00 au Stade André Lasserre à Pessac.</p>
+                        </div>
+                    `;
+                } else if (section.id === 'm16') {
+                    if (leftPanelTitleEl) leftPanelTitleEl.textContent = 'COMPÉTITION CADETS M16';
+                    sectionCompInfoEl.innerHTML = `
+                        <div class="comp-info-card">
+                            <h3>Championnat Régional U16 (Ligue Nouvelle-Aquitaine)</h3>
+                            <p>Les Cadets M16 évoluent au sein du championnat régional U16 de la Ligue Nouvelle-Aquitaine, étape essentielle d'apprentissage et de perfectionnement sur grand terrain à XV.</p>
+                            <div class="comp-badges-list">
+                                <span class="comp-badge">Cadets M16 (U16)</span>
+                                <span class="comp-badge">Formation XV</span>
+                                <span class="comp-badge">Ligue Nouvelle-Aquitaine</span>
+                            </div>
+                        </div>
+                        <div class="comp-info-card">
+                            <h3>Formation &amp; Équipe Éducative</h3>
+                            <p>Développement technique individuel et collectif sous la conduite d'éducateurs diplômés. Les séances se déroulent les mercredis et vendredis de 18h00 à 19h30 au Stade André Lasserre à Pessac.</p>
                         </div>
                     `;
                 } else if (section.id === 'ecole-de-rugby') {
@@ -319,8 +332,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function renderActiveSection() {
-        const sections = clubData.sections || [];
-        const section = sections.find(s => s.id === currentSectionId) || sections[0];
+        const officialSections = getOrderedOfficialSections(clubData.sections);
+        const section = officialSections.find(s => s.id === currentSectionId) || officialSections[0];
         if (!section) return;
 
         // Mise à jour du titre et sous-titre de la page
@@ -358,9 +371,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // Initialisation au chargement
     fetchClubData().then(data => {
         clubData = data;
-        const sections = clubData.sections || [];
-        currentSectionId = getInitialSectionId(sections);
-        renderTabs(sections);
+        const officialSections = getOrderedOfficialSections(clubData.sections);
+        currentSectionId = getInitialSectionId(officialSections);
+        renderTabs(officialSections);
         renderActiveSection();
     });
 

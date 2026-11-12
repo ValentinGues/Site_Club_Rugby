@@ -17,13 +17,13 @@
     *   Jusqu'au mardi à 12h00 (midi), nous affichons le résultat et le score du **dernier match**.
     *   À partir du mardi à 12h00, le script bascule automatiquement pour afficher les informations du **prochain match**.
 *   **Encart de Présentation Officielle :** Nous intégrons dans le flux de défilement un bloc de présentation mettant en valeur l'identité du club (fondé en 1897, 130 ans d'histoire, équipe fanion en Régionale 1, école de rugby dès 4 ans, et infrastructures situées à Pessac).
-*   **Grille Interactive des Sections Sportives :** En lieu et place de l'encart principal "Label Club Engagé", nous construisons une grille présentant les sections du club (**Séniors Régionale 1**, **Juniors U19 / Cadets U16**, **Féminines**, **École de Rugby M6 à M14**). Chaque carte est cliquable et renvoie vers `championnat.html?section=...`.
+*   **Grille Interactive des Sections Sportives :** En lieu et place de l'encart principal "Label Club Engagé", nous construisons une grille présentant les 4 catégories officielles du club : **Séniors** (`seniors`), **Juniors M19** (`m19`), **Cadets M16** (`m16`), et **École de Rugby** (`ecole-de-rugby`). Chaque carte est cliquable et renvoie vers `championnat.html?section=...`.
 *   **Mention Institutionnelle & Footer :** Nous déplaçons le **"Label Club Engagé"** en bas de page avec un style plus discret et réduit, accompagné du bandeau des partenaires et sponsors.
 
 ## 3. Page de Suivi du Championnat (`championnat.html`)
-*   **Système de Filtrage et Navigation par Section :** Nous implémentons une barre de sélection permettant de filtrer dynamiquement le contenu par catégorie sportive, avec lecture automatique du paramètre d'URL `?section=...` lors de l'arrivée depuis la page d'accueil.
+*   **Système de Filtrage et Navigation par Section :** Nous implémentons une barre de sélection permettant de filtrer dynamiquement le contenu par catégorie sportive (`seniors`, `m19`, `m16`, `ecole-de-rugby`), avec lecture automatique du paramètre d'URL `?section=...` lors de l'arrivée depuis la page d'accueil.
 *   **Encart de Présentation de la Section & Infos Pratiques :** Nous ajoutons un composant dédié en haut de vue pour détailler la section active, affichant systématiquement :
-    *   Les **horaires d'entraînement** spécifiques (ex. Séniors : Mercredi et Vendredi à 19h30 ; créneaux types dédiés pour les Juniors/Cadets, Féminines et l'École de Rugby).
+    *   Les **horaires d'entraînement** spécifiques (ex. Séniors : Mercredi et Vendredi à 19h30 ; créneaux types dédiés pour les Juniors M19, Cadets M16 et l'École de Rugby).
     *   L'adresse du complexe sportif : **Stade André Lasserre, Pessac**.
 
 ## 4. Stylisation Premium et "Glassmorphism" (CSS)

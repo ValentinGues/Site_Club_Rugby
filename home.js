@@ -1,6 +1,8 @@
 // Logique JavaScript dédiée à la page d'accueil (index.html)
 
 document.addEventListener('DOMContentLoaded', () => {
+    const ALLOWED_SECTION_IDS = ['seniors', 'm19', 'm16', 'ecole-de-rugby'];
+
     const titleEl = document.getElementById('widget-match-title');
     const metaEl = document.getElementById('widget-match-meta');
     const scoreContainer = document.getElementById('live-score-container');
@@ -31,6 +33,13 @@ document.addEventListener('DOMContentLoaded', () => {
     function formatTeamName(name) {
         if (!name) return '';
         return name.replace(' ', '<br>');
+    }
+
+    function getOrderedOfficialSections(sections) {
+        if (!Array.isArray(sections)) return [];
+        return ALLOWED_SECTION_IDS
+            .map(id => sections.find(sec => sec && sec.id === id))
+            .filter(Boolean);
     }
 
     function renderMatchWidget(data) {
@@ -127,9 +136,10 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderSectionsList(data) {
         if (!sectionsContainer) return;
 
-        if (data.sections && data.sections.length > 0) {
+        const officialSections = getOrderedOfficialSections(data.sections);
+        if (officialSections.length > 0) {
             sectionsContainer.innerHTML = '';
-            data.sections.forEach(sec => {
+            officialSections.forEach(sec => {
                 const cardLink = document.createElement('a');
                 cardLink.href = `championnat.html?section=${encodeURIComponent(sec.id)}`;
                 cardLink.className = 'section-card-link';

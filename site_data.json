@@ -80,40 +80,12 @@
             }
         },
         {
-            "id": "feminines",
-            "name": "Section Féminine",
-            "short_title": "Féminines",
-            "category_subtitle": "Championnat Fédéral Féminin",
-            "presentation": "Forte d'une identité étudiante et dynamique, la Section Féminine du BEC Rugby accueille les joueuses confirmées comme les débutantes. Engagées en compétition fédérale, les Lionnes du BEC cultivent l'exigence sportive et une convivialité exemplaire.",
-            "schedule": "Mardi et Jeudi à 19h30",
-            "address": "Stade André Lasserre, Avenue du Docteur Albert Schweitzer, 33600 Pessac",
-            "last_match": {
-                "team_home": "BEC Féminines",
-                "team_away": "Stade Rochelais Féminin (Espoirs)",
-                "score_home": 24,
-                "score_away": 17,
-                "logo_home": "Logo/Logo_Principale.jpeg",
-                "logo_away": "Logo/RCL.png",
-                "summary": "**BEC Féminines - Stade Rochelais**\n\nBelle victoire collective de nos joueuses à domicile grâce à quatre essais construits et une défense héroïque en fin de rencontre.\n\n**Fin de match : BEC 24 - 17 La Rochelle**",
-                "veo_link": ""
-            },
-            "next_match": {
-                "date": "Dimanche 11 Oct. - 15h00",
-                "team_home": "BEC Féminines",
-                "team_away": "SU Agen Féminin",
-                "logo_home": "Logo/Logo_Principale.jpeg",
-                "logo_away": "Logo/Cestadais.png",
-                "location": "Stade André Lasserre, Pessac",
-                "program_link": "#"
-            }
-        },
-        {
-            "id": "jeunes",
-            "name": "Pôle Jeunes (Cadets M16 & Juniors M19)",
-            "short_title": "Pôle Jeunes (M16 / M19)",
-            "category_subtitle": "Compétitions Régionales U16 & U19 - Ligue Nouvelle-Aquitaine",
-            "presentation": "Le Pôle Jeunes (Cadets M16 et Juniors M19) prépare la relève du BEC Rugby. Axé sur le perfectionnement technique, tactique et physique, il accompagne nos jeunes joueurs vers le niveau Sénior dans le respect des valeurs éducatives et citoyennes du rugby.",
-            "schedule": "Mardi et Vendredi de 18h00 à 19h30",
+            "id": "m19",
+            "name": "Juniors M19",
+            "short_title": "M19 - Juniors",
+            "category_subtitle": "Championnat Régional U19 - Ligue Nouvelle-Aquitaine",
+            "presentation": "La catégorie Juniors M19 constitue l'antichambre directe du groupe Sénior. Axée sur la performance collective, le perfectionnement tactique et l'engagement physique, elle prépare nos jeunes joueurs aux exigences du rugby de compétition tout en cultivant l'esprit de camaraderie propre au BEC.",
+            "schedule": "Mardi et Vendredi de 18h30 à 20h00",
             "address": "Stade André Lasserre, Avenue du Docteur Albert Schweitzer, 33600 Pessac",
             "last_match": {
                 "team_home": "BEC Juniors M19",
@@ -122,7 +94,7 @@
                 "score_away": 14,
                 "logo_home": "Logo/Logo_Principale.jpeg",
                 "logo_away": "Logo/Cestadais.png",
-                "summary": "**BEC M19 - RC Cestadais M19**\n\nMatch plein de maîtrise de nos Juniors avec le bonus offensif décroché à la dernière minute.\n\n**Fin de match : BEC 28 - 14 Cestas**",
+                "summary": "**BEC M19 - RC Cestadais M19**\n\nMatch plein de maîtrise de nos Juniors avec quatre essais inscrits et le bonus offensif décroché à la dernière minute.\n\n**Fin de match : BEC 28 - 14 Cestas**",
                 "veo_link": ""
             },
             "next_match": {
@@ -136,8 +108,36 @@
             }
         },
         {
+            "id": "m16",
+            "name": "Cadets M16",
+            "short_title": "M16 - Cadets",
+            "category_subtitle": "Championnat Régional U16 - Ligue Nouvelle-Aquitaine",
+            "presentation": "Les Cadets M16 du BEC Rugby poursuivent leur apprentissage du grand terrain à XV en compétition régionale. Encadrés par des éducateurs diplômés, les joueurs y développent leur bagage technique individuel, leur compréhension du jeu et les valeurs de solidarité du club.",
+            "schedule": "Mercredi et Vendredi de 18h00 à 19h30",
+            "address": "Stade André Lasserre, Avenue du Docteur Albert Schweitzer, 33600 Pessac",
+            "last_match": {
+                "team_home": "BEC Cadets M16",
+                "team_away": "Rugby Club Libournais M16",
+                "score_home": 21,
+                "score_away": 19,
+                "logo_home": "Logo/Logo_Principale.jpeg",
+                "logo_away": "Logo/RCL.png",
+                "summary": "**BEC M16 - RC Libournais M16**\n\nVictoire au courage de nos Cadets M16 au Stade André Lasserre grâce à une pénalité passée dans les dernières minutes et une défense solidaire.\n\n**Fin de match : BEC 21 - 19 Libourne**",
+                "veo_link": ""
+            },
+            "next_match": {
+                "date": "Samedi 10 Oct. - 14h00",
+                "team_home": "BEC Cadets M16",
+                "team_away": "Royan Saujon Rugby M16",
+                "logo_home": "Logo/Logo_Principale.jpeg",
+                "logo_away": "Logo/Royan Saujon Rugby.jpg",
+                "location": "Stade André Lasserre, Pessac",
+                "program_link": "#"
+            }
+        },
+        {
             "id": "ecole-de-rugby",
-            "name": "École de Rugby (M6 à M14 - dès 4 ans)",
+            "name": "École de Rugby (dès 4 ans)",
             "short_title": "École de Rugby",
             "category_subtitle": "Plateaux & Tournois Départementaux FFR (M6, M8, M10, M12, M14)",
             "presentation": "Labellisée par la FFR, l'École de Rugby du BEC accueille les enfants dès 4 ans (Baby Rugby, M6, M8, M10, M12 et Minimes M14). Encadrés par des éducateurs diplômés, les jeunes y découvrent le plaisir du jeu, le respect, l'esprit d'équipe et la motricité en toute sécurité.",

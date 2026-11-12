@@ -14,11 +14,11 @@ Nous documentons ici les objectifs et les spécifications fonctionnelles et tech
 - **Grand Titre Principal** : Nous affichons désormais le grand titre avec les mentions **"BEC"** et **"130 ANS"** parfaitement centrées, en ayant retiré le mot "éternelle" pour plus de sobriété et d'impact visuel.
 - **Encart de Présentation Officielle** : Nous intégrons un encart dédié à la présentation historique et actuelle du club (fondé en 1897, célébrant ses 130 ans d'histoire, évoluant en Régionale 1, disposant d'une école de rugby accueillant les jeunes dès 4 ans, et basé sur les infrastructures de Pessac).
 - **Widget Dynamique de Match** : Sur la page d'accueil, nous mettons en place un widget intelligent qui affiche le **dernier match et son score** jusqu'au mardi midi (12h00), puis bascule automatiquement à partir du mardi midi (12h00) sur l'affichage du **prochain match et ses informations** (adversaire, date, heure, lieu).
-- **Mise en avant des Sections du Club** : En remplacement de l'ancien encart principal "Label Club Engagé", nous affichons les différentes sections sportives du club :
-  - **Séniors Régionale 1**
-  - **Juniors U19 / Cadets U16**
-  - **Féminines**
-  - **École de Rugby (M6 à M14)**
+- **Mise en avant des Sections du Club** : En remplacement de l'ancien encart principal "Label Club Engagé", nous affichons les 4 catégories officielles du club :
+  1. **Séniors** (`seniors`)
+  2. **Juniors M19** (`m19`)
+  3. **Cadets M16** (`m16`)
+  4. **École de Rugby** (`ecole-de-rugby`)
   Chaque section est interactive (cliquable) et redirige directement l'utilisateur vers la page de suivi du championnat correspondante via un paramètre d'URL (`championnat.html?section=...`).
 - **Mention "Label Club Engagé"** : Nous déplaçons le "Label Club Engagé" en bas de page dans un format plus compact, sous la forme d'une mention administrative et institutionnelle discrète.
 
