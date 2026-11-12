@@ -57,10 +57,11 @@
                     <label>Score Extérieur</label>
                     <input type="number" id="score-away-val">
                 </div>
-                <div class="form-group">
-                    <label>Lien VEO (Live/Replay)</label>
-                    <input type="text" id="score-veo-link" placeholder="Ex: https://app.veo.co/matches/.../embed">
-                    <small style="color: #666; font-size: 12px; margin-top: 5px;">⚠️ Pour que la vidéo s'affiche dans le site sans bloquer la connexion, utilisez impérativement le lien d'intégration "Embed" fourni par VEO.</small>
+                <div class="form-group rtmp-info-box">
+                    <label>Flux Direct VEO (RTMP / HLS Permanent)</label>
+                    <p class="rtmp-info-text">
+                        Le lecteur Live de la page d'accueil est relié en permanence au serveur de streaming du club (flux RTMP <code>live/bec</code> &rarr; <code>http://localhost:8888/live/bec/index.m3u8</code>). Aucune saisie manuelle de lien n'est requise à chaque match : dès que la caméra VEO démarre la diffusion vers le serveur RTMP, le direct s'affiche automatiquement sur le site.
+                    </p>
                 </div>
                 <div class="form-group">
                     <label>Résumé du dernier match</label>

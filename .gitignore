@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 .env
+rtmp_server/*.exe
+rtmp_server/*.zip
+rtmp_server/LICENSE

@@ -16,6 +16,7 @@
 *   **Widget de Match Intelligent (JS/HTML) :** Nous développons la logique temporelle du widget de match sur la page d'accueil :
     *   Jusqu'au mardi à 12h00 (midi), nous affichons le résultat et le score du **dernier match**.
     *   À partir du mardi à 12h00, le script bascule automatiquement pour afficher les informations du **prochain match**.
+*   **Player Live VEO à Flux Permanent :** Nous configurons le player Live VEO de la page d'accueil pour exploiter un flux permanent rattaché au compte du club (via relais RTMP / URL d'intégration permanente `live_stream_url`), nous évitant ainsi de devoir mettre à jour l'URL à chaque nouveau match.
 *   **Encart de Présentation Officielle :** Nous intégrons dans le flux de défilement un bloc de présentation mettant en valeur l'identité du club (fondé en 1897, 130 ans d'histoire, équipe fanion en Régionale 1, école de rugby dès 4 ans, et infrastructures situées à Pessac).
 *   **Grille Interactive des Sections Sportives :** En lieu et place de l'encart principal "Label Club Engagé", nous construisons une grille présentant les 4 catégories officielles du club : **Séniors** (`seniors`), **Juniors M19** (`m19`), **Cadets M16** (`m16`), et **École de Rugby** (`ecole-de-rugby`). Chaque carte est cliquable et renvoie vers `championnat.html?section=...`.
 *   **Mention Institutionnelle & Footer :** Nous déplaçons le **"Label Club Engagé"** en bas de page avec un style plus discret et réduit, accompagné du bandeau des partenaires et sponsors.
@@ -26,8 +27,11 @@
     *   Les **horaires d'entraînement** spécifiques (ex. Séniors : Mercredi et Vendredi à 19h30 ; créneaux types dédiés pour les Juniors M19, Cadets M16 et l'École de Rugby).
     *   L'adresse du complexe sportif : **Stade André Lasserre, Pessac**.
 
-## 4. Stylisation Premium et "Glassmorphism" (CSS)
+## 4. Stylisation Premium, Lisibilité et "Glassmorphism" (CSS)
 *   **Effet de transparence :** Nous appliquons un effet moderne (`backdrop-filter: blur`, fond semi-transparent) sur les encarts de présentation, les cartes de sections et les tableaux de championnat pour préserver l'immersion visuelle.
+*   **Harmonisation et Lisibilité des Cartes d'Actualités :**
+    *   Sur `vie-du-club.html` (`vie-du-club.css`), nous créons et appliquons la classe dédiée `.news-card` dotée d'un fond crème opaque (`rgba(244, 241, 234, 0.95)`), d'un effet `backdrop-filter: blur(10px)`, d'une bordure gauche bordeaux (`5px solid var(--primary-burgundy)`) et d'une typographie sombre à fort contraste (`var(--text-dark)`), en remplacement de l'ancien fond sombre `rgba(0,0,0,0.4)` illisible.
+    *   Sur `index.html`, nous renforçons l'opacité du fond des cartes `.post` (`rgba(255, 255, 255, 0.75)`) pour garantir une lecture confortable des actualités.
 *   **Typographie et Alignements :** Nous assurons un centrage strict du titre héro ("BEC" / "130 ANS") et une hiérarchie visuelle claire entre les sections principales et les mentions administratives en pied de page.
 
 ## 5. Synchronisation GSAP et Défilement (JS)

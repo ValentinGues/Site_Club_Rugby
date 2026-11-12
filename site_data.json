@@ -323,5 +323,6 @@
             "answer": "Toutes les commandes passées sur Grinta sont livrées directement au Club House. Vous recevrez un email dès réception."
         }
     ],
-    "support_messages": []
+    "support_messages": [],
+    "live_stream_url": "http://localhost:8888/live/bec/index.m3u8"
 }

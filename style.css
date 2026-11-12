@@ -152,12 +152,28 @@ body {
     letter-spacing: 2px;
 }
 
+.widget-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    align-items: center;
+}
+
 .btn-live {
     background-color: var(--primary-burgundy); color: white; border: none; padding: 8px 22px;
     border-radius: 5px; font-family: var(--font-heading); font-size: 18px; font-weight: 600; cursor: pointer;
     transition: transform 0.2s, background-color 0.2s;
 }
 .btn-live:hover { transform: scale(1.05); background-color: #8a0c14; }
+
+.btn-widget-secondary {
+    background-color: var(--text-dark);
+    color: var(--cream-light);
+}
+.btn-widget-secondary:hover {
+    background-color: #1a1a1a;
+}
 
 /* Titre Principal ("BEC" / "130 ANS" centré verticalement et horizontalement) */
 .main-title {
@@ -313,9 +329,17 @@ body {
 
 /* Actualités */
 .social-feed { display: flex; flex-direction: column; gap: 15px; }
-.post { background: rgba(0,0,0,0.05); padding: 12px; border-radius: 8px; border-left: 4px solid var(--primary-burgundy); font-size: 14px;}
+.post {
+    background: rgba(255, 255, 255, 0.78);
+    padding: 12px 15px;
+    border-radius: 8px;
+    border-left: 4px solid var(--primary-burgundy);
+    font-size: 14px;
+    color: var(--text-dark);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
 .post-image { width: 100%; border-radius: 4px; margin-bottom: 5px; display: block; }
-.post-content { font-size: 12px; margin-top: 5px; opacity: 0.8; }
+.post-content { font-size: 12px; margin-top: 5px; opacity: 0.85; color: var(--text-dark); }
 
 /* Bas de page & Label Club Engagé discret */
 .spacer-section {
@@ -376,6 +400,10 @@ body {
 }
 
 /* VEO Modal */
+.hidden {
+    display: none !important;
+}
+
 .modal {
     display: none;
     position: fixed;
@@ -399,6 +427,63 @@ body {
     border-radius: 8px;
     padding-top: 56.25%; /* 16:9 Aspect Ratio */
 }
+#veo-video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+    background: #000;
+}
+.veo-status-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(15, 15, 15, 0.92);
+    color: var(--cream-light);
+    z-index: 2;
+    border-radius: 8px;
+    padding: 20px;
+    box-sizing: border-box;
+    text-align: center;
+}
+.veo-pulse-dot {
+    width: 18px;
+    height: 18px;
+    background-color: var(--primary-burgundy);
+    border-radius: 50%;
+    margin-bottom: 16px;
+    box-shadow: 0 0 12px var(--primary-burgundy);
+    animation: veoPulse 1.5s infinite ease-in-out;
+}
+@keyframes veoPulse {
+    0% { transform: scale(0.9); opacity: 0.7; box-shadow: 0 0 0 0 rgba(178, 16, 27, 0.7); }
+    50% { transform: scale(1.15); opacity: 1; box-shadow: 0 0 0 12px rgba(178, 16, 27, 0); }
+    100% { transform: scale(0.9); opacity: 0.7; box-shadow: 0 0 0 0 rgba(178, 16, 27, 0); }
+}
+.veo-status-title {
+    font-family: var(--font-heading);
+    font-size: 26px;
+    font-weight: 700;
+    margin: 0 0 8px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--cream-light);
+}
+.veo-status-sub {
+    font-family: var(--font-body);
+    font-size: 15px;
+    margin: 0;
+    opacity: 0.8;
+    color: var(--cream);
+}
 .modal-content iframe {
     position: absolute;
     top: 0;
@@ -406,6 +491,7 @@ body {
     width: 100%;
     height: 100%;
     border: none;
+    border-radius: 8px;
 }
 .close-modal {
     position: absolute;
@@ -415,6 +501,7 @@ body {
     font-size: 35px;
     font-weight: bold;
     cursor: pointer;
+    z-index: 3;
 }
 .close-modal:hover {
     color: var(--primary-burgundy);

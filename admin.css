@@ -114,3 +114,26 @@
     width: 150px;
     text-align: left;
 }
+
+.rtmp-info-box {
+    border-left: 4px solid var(--primary-burgundy);
+    background: rgba(178, 16, 27, 0.08);
+}
+
+.rtmp-info-box label {
+    color: var(--primary-burgundy);
+}
+
+.rtmp-info-text {
+    margin: 4px 0 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-dark);
+}
+
+.rtmp-info-text code {
+    background: rgba(255, 255, 255, 0.8);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 12px;
+}

@@ -84,6 +84,24 @@ def get_data():
         log_error(f"Error reading data: {str(e)}")
         return jsonify({"error": "Failed to read data"}), 500
 
+@app.route('/api/live_config', methods=['GET'])
+def get_live_config():
+    try:
+        default_hls = "http://localhost:8888/live/bec/index.m3u8"
+        live_stream_url = default_hls
+        if os.path.exists(DATA_FILE):
+            with open(DATA_FILE, 'r', encoding='utf-8') as f:
+                site_data = json.load(f)
+                live_stream_url = site_data.get("live_stream_url") or default_hls
+        return jsonify({
+            "live_stream_url": live_stream_url,
+            "hls_url": default_hls,
+            "rtmp_url": "rtmp://localhost:1935/live/bec"
+        })
+    except Exception as e:
+        log_error(f"Error reading live config: {str(e)}")
+        return jsonify({"error": "Failed to read live config"}), 500
+
 @app.route('/api/carpool', methods=['POST'])
 def save_carpool():
     try:

@@ -86,7 +86,10 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('score-logo-away').value = siteData.last_match.logo_away || "";
         document.getElementById('score-away-val').value = siteData.last_match.score_away !== undefined ? siteData.last_match.score_away : "";
         
-        document.getElementById('score-veo-link').value = siteData.last_match.veo_link || "";
+        const veoInput = document.getElementById('score-veo-link');
+        if (veoInput) {
+            veoInput.value = siteData.last_match.veo_link || "";
+        }
         document.getElementById('score-summary').value = siteData.last_match.summary || "";
 
         // Remplir le Prochain Match
@@ -421,7 +424,10 @@ document.addEventListener('DOMContentLoaded', () => {
         siteData.last_match.logo_away = document.getElementById('score-logo-away').value;
         siteData.last_match.score_away = parseInt(document.getElementById('score-away-val').value, 10) || 0;
         
-        siteData.last_match.veo_link = document.getElementById('score-veo-link').value;
+        const veoInput = document.getElementById('score-veo-link');
+        if (veoInput) {
+            siteData.last_match.veo_link = veoInput.value;
+        }
         siteData.last_match.summary = document.getElementById('score-summary').value;
 
         // Collecter Prochain Match

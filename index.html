@@ -12,7 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Inter:wght@400;600&display=swap"
         rel="stylesheet">
 
-    <link rel="stylesheet" href="style.css?v=13">
+    <link rel="stylesheet" href="style.css?v=16">
 </head>
 
 <body>
@@ -50,7 +50,10 @@
                 <div class="score-details" id="live-score-container">
                     <div class="loading-placeholder">Chargement du score...</div>
                 </div>
-                <button class="btn-live" id="btn-widget-action">REGARDER LE LIVE VEO</button>
+                <div class="widget-actions">
+                    <button class="btn-live" id="btn-veo-live">&#128308; REGARDER LE LIVE VEO</button>
+                    <button class="btn-live btn-widget-secondary hidden" id="btn-widget-action">VOIR LE PROGRAMME &amp; COVOITURAGE</button>
+                </div>
             </div>
 
             <h1 class="main-title">
@@ -107,7 +110,13 @@
     <div id="veo-modal" class="modal">
         <div class="modal-content">
             <span class="close-modal" id="close-veo">&times;</span>
-            <iframe id="veo-iframe" src="" allowfullscreen></iframe>
+            <video id="veo-video" controls autoplay playsinline></video>
+            <div id="veo-status-overlay" class="veo-status-overlay">
+                <div class="veo-pulse-dot"></div>
+                <p class="veo-status-title">En attente du flux direct VEO...</p>
+                <p class="veo-status-sub">Le live démarrera automatiquement dès le lancement depuis la caméra</p>
+            </div>
+            <iframe id="veo-iframe" class="hidden" src="" allowfullscreen></iframe>
         </div>
     </div>
 
@@ -123,7 +132,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/ScrollTrigger.min.js"></script>
     <script type="module" src="app.js?v=3"></script>
-    <script src="home.js?v=2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <script src="home.js?v=4"></script>
 </body>
 
 </html>
