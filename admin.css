@@ -53,6 +53,7 @@
 
 .admin-tabs {
     display: flex;
+    flex-wrap: wrap;
     gap: 10px;
     margin-bottom: 20px;
     border-bottom: 1px solid #ccc;
@@ -68,6 +69,29 @@
     color: var(--text-dark);
     opacity: 0.6;
     padding: 5px 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.tab-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background-color: #dc3545;
+    color: #fff;
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.tab-badge.hidden {
+    display: none;
 }
 
 .tab-btn.active {
@@ -115,6 +139,52 @@
     text-align: left;
 }
 
+.ranking-controls-bar {
+    gap: 10px;
+}
+
+.ranking-control-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-width: 320px;
+}
+
+.ranking-control-field select {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background: #fff;
+    font-family: inherit;
+}
+
+.ranking-control-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+.btn-ranking-secondary {
+    background-color: var(--text-dark);
+    color: var(--cream-light);
+}
+
+.btn-rank-delete {
+    background-color: #dc3545;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-rank-delete:hover {
+    background-color: #b02a37;
+}
+
 .rtmp-info-box {
     border-left: 4px solid var(--primary-burgundy);
     background: rgba(178, 16, 27, 0.08);
@@ -136,4 +206,162 @@
     padding: 2px 6px;
     border-radius: 4px;
     font-size: 12px;
+}
+
+/* Onglet Calendrier ICS */
+.calendar-controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+}
+
+.calendar-control-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1 1 220px;
+}
+
+.calendar-control-field select,
+.calendar-control-field input[type="file"] {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background: #fff;
+    font-family: inherit;
+}
+
+.ics-import-status {
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.calendar-match-item {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 15px;
+    margin-bottom: 10px;
+    background: #fff;
+    border: 1px solid #d5d5d5;
+    border-radius: 8px;
+}
+
+.calendar-match-item.match-missing-score {
+    background-color: #fdecea;
+    border: 2px solid #dc3545;
+}
+
+.calendar-match-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1 1 280px;
+}
+
+.calendar-match-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #555;
+}
+
+.calendar-match-teams {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-dark);
+}
+
+.calendar-match-location {
+    font-size: 12px;
+    color: #666;
+}
+
+.calendar-edit-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 4px;
+}
+
+.calendar-edit-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.calendar-edit-input {
+    flex: 1 1 160px;
+    padding: 6px 8px;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    background: #fff;
+    color: var(--text-dark);
+}
+
+.calendar-edit-input.calendar-summary-input {
+    font-weight: 400;
+    font-size: 13px;
+}
+
+.calendar-edit-vs {
+    font-size: 12px;
+    font-weight: 700;
+    color: #666;
+    text-transform: uppercase;
+}
+
+.calendar-match-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.badge-missing-score {
+    background-color: #dc3545;
+    color: #fff;
+}
+
+.badge-played {
+    background-color: #28a745;
+    color: #fff;
+}
+
+.badge-upcoming {
+    background-color: #6c757d;
+    color: #fff;
+}
+
+.calendar-score-inputs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.calendar-score-inputs input[type="number"] {
+    width: 68px;
+    padding: 6px 8px;
+    text-align: center;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 15px;
+}
+
+.calendar-score-sep {
+    font-weight: 700;
+    color: var(--text-dark);
 }

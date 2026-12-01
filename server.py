@@ -1,7 +1,9 @@
 import sys
 import json
 import os
+import re
 import smtplib
+import unicodedata
 import uuid
 from datetime import datetime, timedelta
 from email.message import EmailMessage
@@ -177,7 +179,7 @@ def reserve_carpool(carpool_id):
         raw_date = carpool.get('raw_date')
             
         # Envoi de l'email au créateur de l'annonce
-        creator_contact = carpool.get('contact', '')
+        creator_contact = carpool.get('contact') or ''
         if '@' in creator_contact:
             send_recap_email(
                 creator_contact, 
@@ -189,7 +191,7 @@ def reserve_carpool(carpool_id):
             )
             
         # Envoi de l'email de confirmation au passager
-        passenger_contact = req_data.get('contact', '')
+        passenger_contact = req_data.get('contact') or ''
         if '@' in passenger_contact:
             send_passenger_email(
                 passenger_contact,
@@ -209,9 +211,10 @@ def reserve_carpool(carpool_id):
 def save_support_message():
     try:
         req_data = request.json or {}
-        name = req_data.get('name', '').strip()
-        subject = req_data.get('subject', '').strip()
-        message = req_data.get('message', '').strip()
+        name = (req_data.get('name') or '').strip()
+        subject = (req_data.get('subject') or '').strip()
+        message = (req_data.get('message') or '').strip()
+        email = (req_data.get('email') or '').strip()
         public_post = bool(req_data.get('public_post', False))
 
         if not name or not message:
@@ -234,16 +237,32 @@ def save_support_message():
             "message": message,
             "public_post": public_post
         }
+        if email:
+            new_msg["email"] = email
 
         site_data['support_messages'].insert(0, new_msg)
 
         with open(DATA_FILE, 'w', encoding='utf-8') as f:
             json.dump(site_data, f, ensure_ascii=False, indent=4)
 
+        send_support_email(name, subject, message, public_post=public_post, sender_email=email)
+
         return jsonify({"success": True, "message": new_msg})
     except Exception as e:
         log_error(f"Error saving support message: {str(e)}")
         return jsonify({"error": "Failed to save support message"}), 500
+
+def _normalize_ranking_list(ranking_list):
+    """Normalise les positions et les valeurs numériques (pts, j) d'un classement."""
+    for index, team in enumerate(ranking_list):
+        if not isinstance(team, dict):
+            continue
+        team['pos'] = index + 1
+        for field in ('pts', 'j'):
+            try:
+                team[field] = int(team.get(field, 0))
+            except (ValueError, TypeError):
+                team[field] = 0
 
 @app.route('/api/data', methods=['POST'])
 def save_data():
@@ -255,16 +274,12 @@ def save_data():
 
         # Correction automatique de l'intégrité du classement
         if 'ranking' in new_data and isinstance(new_data['ranking'], list):
-            for index, team in enumerate(new_data['ranking']):
-                team['pos'] = index + 1
-                try:
-                    team['pts'] = int(team.get('pts', 0))
-                except (ValueError, TypeError):
-                    team['pts'] = 0
-                try:
-                    team['j'] = int(team.get('j', 0))
-                except (ValueError, TypeError):
-                    team['j'] = 0
+            _normalize_ranking_list(new_data['ranking'])
+
+        if 'rankings' in new_data and isinstance(new_data['rankings'], dict):
+            for lst in new_data['rankings'].values():
+                if isinstance(lst, list):
+                    _normalize_ranking_list(lst)
 
         existing_data = {}
         if os.path.exists(DATA_FILE):
@@ -272,6 +287,22 @@ def save_data():
                 existing_data = json.load(f)
 
         existing_data.update(new_data)
+
+        new_rankings = new_data.get('rankings')
+        if isinstance(new_rankings, dict) and isinstance(new_rankings.get('seniors'), list):
+            existing_data['ranking'] = list(existing_data['rankings']['seniors'])
+        elif 'ranking' in new_data and isinstance(new_data['ranking'], list):
+            if not isinstance(existing_data.get('rankings'), dict):
+                existing_data['rankings'] = {}
+            existing_data['rankings']['seniors'] = list(existing_data['ranking'])
+        else:
+            existing_rankings = existing_data.get('rankings')
+            if isinstance(existing_rankings, dict) and isinstance(existing_rankings.get('seniors'), list):
+                existing_data['ranking'] = list(existing_rankings['seniors'])
+            elif isinstance(existing_data.get('ranking'), list):
+                if not isinstance(existing_rankings, dict):
+                    existing_data['rankings'] = {}
+                existing_data['rankings']['seniors'] = list(existing_data['ranking'])
 
         with open(DATA_FILE, 'w', encoding='utf-8') as f:
             json.dump(existing_data, f, ensure_ascii=False, indent=4)
@@ -320,63 +351,122 @@ END:VEVENT
 END:VCALENDAR"""
     return ical
 
+def _get_smtp_config(context_label="email"):
+    """Lit la configuration SMTP depuis l'environnement et vérifie les identifiants."""
+    smtp_server = os.environ.get("SMTP_SERVER", "smtp.gmail.com")
+    smtp_port = int(os.environ.get("SMTP_PORT", 587))
+    smtp_user = os.environ.get("SMTP_USER", "")
+    smtp_pass = os.environ.get("SMTP_PASS", "")
+
+    if not smtp_user or not smtp_pass or smtp_user == "ton_email@gmail.com":
+        log_error(f"SMTP non configuré (SMTP_USER ou SMTP_PASS manquant). Envoi d'{context_label} ignoré.")
+        return None
+
+    return smtp_server, smtp_port, smtp_user, smtp_pass
+
+def _send_smtp_message(smtp_server, smtp_port, smtp_user, smtp_pass, msg, success_log):
+    """Envoie un objet EmailMessage via SMTP STARTTLS et affiche le message de succès."""
+    with smtplib.SMTP(smtp_server, smtp_port) as server:
+        server.starttls()
+        server.login(smtp_user, smtp_pass)
+        server.send_message(msg)
+        print(success_log)
+
 def send_recap_email(to_email, route, date_str, res_name, res_contact, raw_date=None):
-    SMTP_SERVER = os.environ.get("SMTP_SERVER", "smtp.gmail.com")
-    SMTP_PORT = int(os.environ.get("SMTP_PORT", 587))
-    SMTP_USER = os.environ.get("SMTP_USER", "")
-    SMTP_PASS = os.environ.get("SMTP_PASS", "")
-
-    if not SMTP_USER or not SMTP_PASS or SMTP_USER == "ton_email@gmail.com":
-        log_error("SMTP non configuré (SMTP_USER ou SMTP_PASS manquant). Envoi d'email ignoré.")
-        return
-
-    msg = EmailMessage()
-    msg['Subject'] = f"Nouvelle réservation de covoiturage : {route}"
-    msg['From'] = SMTP_USER
-    msg['To'] = to_email
-
-    msg.set_content(f"Bonjour,\n\nUne nouvelle personne a réservé pour votre trajet !\n\nTrajet : {route}\nDate : {date_str}\n\nCoordonnées du passager :\nNom : {res_name}\nContact : {res_contact}\n\nMerci,\nLe BEC Rugby")
-
-    ical_data = create_ical(route, date_str, res_name, res_contact, raw_date=raw_date)
-    msg.add_attachment(ical_data.encode('utf-8'), maintype='text', subtype='calendar', filename='covoiturage.ics')
-
     try:
-        with smtplib.SMTP(SMTP_SERVER, SMTP_PORT) as server:
-            server.starttls()
-            server.login(SMTP_USER, SMTP_PASS)
-            server.send_message(msg)
-            print(f"Email envoyé avec succès au créateur de l'annonce ({to_email})")
+        config = _get_smtp_config("email")
+        if config is None:
+            return
+        smtp_server, smtp_port, smtp_user, smtp_pass = config
+
+        msg = EmailMessage()
+        msg['Subject'] = f"Nouvelle réservation de covoiturage : {route}"
+        msg['From'] = smtp_user
+        msg['To'] = to_email
+
+        msg.set_content(f"Bonjour,\n\nUne nouvelle personne a réservé pour votre trajet !\n\nTrajet : {route}\nDate : {date_str}\n\nCoordonnées du passager :\nNom : {res_name}\nContact : {res_contact}\n\nMerci,\nLe BEC Rugby")
+
+        ical_data = create_ical(route, date_str, res_name, res_contact, raw_date=raw_date)
+        msg.add_attachment(ical_data.encode('utf-8'), maintype='text', subtype='calendar', filename='covoiturage.ics')
+
+        _send_smtp_message(
+            smtp_server,
+            smtp_port,
+            smtp_user,
+            smtp_pass,
+            msg,
+            f"Email envoyé avec succès au créateur de l'annonce ({to_email})"
+        )
     except Exception as e:
         log_error(f"Erreur envoi email: {e}")
 
 def send_passenger_email(to_email, route, date_str, driver_name, driver_contact, raw_date=None):
-    SMTP_SERVER = os.environ.get("SMTP_SERVER", "smtp.gmail.com")
-    SMTP_PORT = int(os.environ.get("SMTP_PORT", 587))
-    SMTP_USER = os.environ.get("SMTP_USER", "")
-    SMTP_PASS = os.environ.get("SMTP_PASS", "")
-
-    if not SMTP_USER or not SMTP_PASS or SMTP_USER == "ton_email@gmail.com":
-        log_error("SMTP non configuré (SMTP_USER ou SMTP_PASS manquant). Envoi d'email passager ignoré.")
-        return
-
-    msg = EmailMessage()
-    msg['Subject'] = f"Confirmation de votre réservation : {route}"
-    msg['From'] = SMTP_USER
-    msg['To'] = to_email
-
-    msg.set_content(f"Bonjour,\n\nVotre réservation de covoiturage a bien été prise en compte !\n\nTrajet : {route}\nDate : {date_str}\n\nN'oubliez pas de contacter le créateur de l'annonce pour l'organisation :\nNom : {driver_name}\nContact : {driver_contact}\n\nMerci,\nLe BEC Rugby")
-
-    ical_data = create_ical(route, date_str, driver_name, driver_contact, raw_date=raw_date)
-    msg.add_attachment(ical_data.encode('utf-8'), maintype='text', subtype='calendar', filename='covoiturage.ics')
-
     try:
-        with smtplib.SMTP(SMTP_SERVER, SMTP_PORT) as server:
-            server.starttls()
-            server.login(SMTP_USER, SMTP_PASS)
-            server.send_message(msg)
-            print(f"Email envoyé avec succès au passager ({to_email})")
+        config = _get_smtp_config("email passager")
+        if config is None:
+            return
+        smtp_server, smtp_port, smtp_user, smtp_pass = config
+
+        msg = EmailMessage()
+        msg['Subject'] = f"Confirmation de votre réservation : {route}"
+        msg['From'] = smtp_user
+        msg['To'] = to_email
+
+        msg.set_content(f"Bonjour,\n\nVotre réservation de covoiturage a bien été prise en compte !\n\nTrajet : {route}\nDate : {date_str}\n\nN'oubliez pas de contacter le créateur de l'annonce pour l'organisation :\nNom : {driver_name}\nContact : {driver_contact}\n\nMerci,\nLe BEC Rugby")
+
+        ical_data = create_ical(route, date_str, driver_name, driver_contact, raw_date=raw_date)
+        msg.add_attachment(ical_data.encode('utf-8'), maintype='text', subtype='calendar', filename='covoiturage.ics')
+
+        _send_smtp_message(
+            smtp_server,
+            smtp_port,
+            smtp_user,
+            smtp_pass,
+            msg,
+            f"Email envoyé avec succès au passager ({to_email})"
+        )
     except Exception as e:
         log_error(f"Erreur envoi email passager: {e}")
+
+def send_support_email(name, subject, message, public_post=False, sender_email=""):
+    """Envoie une notification email au club lorsqu'un message de support est soumis."""
+    try:
+        config = _get_smtp_config("email support")
+        if config is None:
+            return
+        smtp_server, smtp_port, smtp_user, smtp_pass = config
+
+        to_email = os.environ.get("SUPPORT_EMAIL", "becrugby33@gmail.com")
+
+        msg = EmailMessage()
+        msg['Subject'] = f"[BEC Rugby - Support] {subject or 'Nouveau message'} - {name}"
+        msg['From'] = smtp_user
+        msg['To'] = to_email
+        if sender_email and '@' in sender_email:
+            msg['Reply-To'] = sender_email
+
+        email_display = sender_email if sender_email else "Non renseigné"
+        faq_choice = "Oui" if public_post else "Non"
+        msg.set_content(
+            f"Bonjour,\n\n"
+            f"Un nouveau message de support a été envoyé depuis le site BEC Rugby.\n\n"
+            f"Nom : {name}\n"
+            f"Email : {email_display}\n"
+            f"Sujet : {subject or 'Non précisé'}\n"
+            f"Publication FAQ souhaitée : {faq_choice}\n\n"
+            f"Message :\n{message}\n"
+        )
+
+        _send_smtp_message(
+            smtp_server,
+            smtp_port,
+            smtp_user,
+            smtp_pass,
+            msg,
+            f"Email de support envoyé avec succès ({to_email})"
+        )
+    except Exception as e:
+        log_error(f"Erreur envoi email support: {e}")
 
 @app.route('/api/upload', methods=['POST'])
 def upload_file():
@@ -399,6 +489,391 @@ def upload_file():
     except Exception as e:
         log_error(f"Error uploading file: {str(e)}")
         return jsonify({"error": "Failed to upload file"}), 500
+
+def _unfold_ics_lines(ics_text):
+    """Déplie les lignes RFC 5545 et découpe le texte iCalendar en lignes."""
+    unfolded = re.sub(r'\r?\n[ \t]', '', ics_text)
+    return unfolded.splitlines()
+
+def _unescape_ics_text(value):
+    """Déséchappe les séquences RFC 5545 (\\\\, \\,, \\;, \\n, \\N) en une passe."""
+    if not value:
+        return ""
+    replacements = {
+        "\\\\": "\\",
+        "\\,": ",",
+        "\\;": ";",
+        "\\n": "\n",
+        "\\N": "\n",
+    }
+    return re.sub(r'\\(\\|,|;|n|N)', lambda m: replacements[m.group(0)], value)
+
+def _parse_ics_dtstart(raw_value):
+    """Parse une date DTSTART iCalendar et retourne (start_iso, date_fr)."""
+    days_fr = ("Lun.", "Mar.", "Mer.", "Jeu.", "Ven.", "Sam.", "Dim.")
+    months_fr = ("", "Janv.", "Fév.", "Mars", "Avr.", "Mai", "Juin", "Juil.", "Août", "Sept.", "Oct.", "Nov.", "Déc.")
+
+    val = raw_value.split(':', 1)[-1].strip() if ':' in raw_value else raw_value.strip()
+    try:
+        if re.fullmatch(r'\d{8}T\d{6}Z', val):
+            dt = datetime.strptime(val, "%Y%m%dT%H%M%SZ")
+            start_iso = dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+            formatted = f"{days_fr[dt.weekday()]} {dt.day:02d} {months_fr[dt.month]} - {dt.hour:02d}h{dt.minute:02d}"
+            return start_iso, formatted
+        if re.fullmatch(r'\d{8}T\d{6}', val):
+            dt = datetime.strptime(val, "%Y%m%dT%H%M%S")
+            start_iso = dt.strftime("%Y-%m-%dT%H:%M:%S")
+            formatted = f"{days_fr[dt.weekday()]} {dt.day:02d} {months_fr[dt.month]} - {dt.hour:02d}h{dt.minute:02d}"
+            return start_iso, formatted
+        if re.fullmatch(r'\d{8}', val):
+            dt = datetime.strptime(val, "%Y%m%d")
+            start_iso = dt.strftime("%Y-%m-%d")
+            formatted = f"{days_fr[dt.weekday()]} {dt.day:02d} {months_fr[dt.month]}"
+            return start_iso, formatted
+        log_error(f"Format DTSTART ICS inconnu: {val}")
+        return "", val
+    except ValueError as e:
+        log_error(f"Erreur parsing DTSTART ICS ({val}): {e}")
+        return "", val
+
+def _parse_summary_metadata(summary):
+    """Extrait (category, team_home, team_away, score_home, score_away) depuis SUMMARY."""
+    cleaned = (summary or "").strip()
+    if not cleaned:
+        return "", "", "", None, None
+
+    cat_match = re.match(r'^\s*\[([^\]]+)\]\s*(.*)$', cleaned)
+    if cat_match:
+        category = cat_match.group(1).strip()
+        rest = cat_match.group(2).strip()
+    else:
+        category = ""
+        rest = cleaned
+
+    score_match = re.search(r'\((\d+)\s*[-–]\s*(\d+)\)\s*$', rest)
+    if score_match:
+        score_home = int(score_match.group(1))
+        score_away = int(score_match.group(2))
+        rest = rest[:score_match.start()].strip()
+    else:
+        score_home = None
+        score_away = None
+
+    if not rest:
+        return category, "", "", score_home, score_away
+
+    parts = re.split(r'\s+(?:-|/|vs)\s+', rest, maxsplit=1, flags=re.IGNORECASE)
+    if len(parts) == 2 and parts[0].strip() and parts[1].strip():
+        team_home, team_away = parts[0].strip(), parts[1].strip()
+    else:
+        team_home, team_away = rest, ""
+
+    return category, team_home, team_away, score_home, score_away
+
+def _extract_teams_from_summary(summary):
+    """Extrait (équipe domicile, équipe extérieure) depuis le résumé d'un match."""
+    _, team_home, team_away, _, _ = _parse_summary_metadata(summary)
+    return team_home, team_away
+
+def _map_category_to_section(category):
+    """Mappe une catégorie normalisée (sans accents, minuscules) vers un ID de section."""
+    raw = (category or "").strip()
+    if not raw:
+        return None
+    normalized = unicodedata.normalize("NFKD", raw)
+    no_accents = "".join(ch for ch in normalized if not unicodedata.combining(ch))
+    norm = re.sub(r'\s+', ' ', no_accents.lower()).strip()
+    if not norm:
+        return None
+
+    if "equipe 1" in norm or "senior" in norm:
+        return "seniors"
+    if "reserve" in norm:
+        return "reserves"
+    if "u19" in norm or "m19" in norm or "junior" in norm:
+        return "m19"
+    if "u16" in norm or "m16" in norm or "cadet" in norm:
+        return "m16"
+    if "edr" in norm or "ecole" in norm:
+        return "ecole-de-rugby"
+    return None
+
+def parse_ics_events(ics_text):
+    """Parse les événements VEVENT d'un contenu .ics et retourne la liste structurée."""
+    lines = _unfold_ics_lines(ics_text)
+    component_stack = []
+    current_event = None
+    events = []
+
+    for line in lines:
+        stripped = line.strip()
+        if not stripped:
+            continue
+        upper = stripped.upper()
+
+        if upper.startswith("BEGIN:"):
+            comp = upper.split(":", 1)[1].strip()
+            component_stack.append(comp)
+            if comp == "VEVENT" and current_event is None:
+                current_event = {}
+            continue
+
+        if upper.startswith("END:"):
+            comp = upper.split(":", 1)[1].strip()
+            if comp == "VEVENT" and component_stack and component_stack[-1] == "VEVENT" and current_event is not None:
+                raw_dtstart = current_event.get("DTSTART", "")
+                start_iso, formatted_date = _parse_ics_dtstart(raw_dtstart) if raw_dtstart else ("", "")
+                raw_summary = current_event.get("SUMMARY", "")
+                category, team_home, team_away, score_home, score_away = _parse_summary_metadata(raw_summary)
+                events.append({
+                    "uid": current_event.get("UID", ""),
+                    "category": category,
+                    "raw_summary": raw_summary,
+                    "team_home": team_home,
+                    "team_away": team_away,
+                    "date": formatted_date,
+                    "start_iso": start_iso,
+                    "location": current_event.get("LOCATION", ""),
+                    "description": current_event.get("DESCRIPTION", ""),
+                    "score_home": score_home,
+                    "score_away": score_away,
+                    "summary": "",
+                    "logo_home": "",
+                    "logo_away": "",
+                    "program_link": "",
+                })
+                current_event = None
+            if component_stack and component_stack[-1] == comp:
+                component_stack.pop()
+            elif comp in component_stack:
+                while component_stack:
+                    popped = component_stack.pop()
+                    if popped == comp:
+                        break
+            continue
+
+        if component_stack and component_stack[-1] == "VEVENT" and current_event is not None:
+            if ":" not in line:
+                continue
+            prop_part, prop_val = line.split(":", 1)
+            prop_name = prop_part.split(";", 1)[0].strip().upper()
+            if prop_name == "DTSTART":
+                current_event["DTSTART"] = prop_val.strip()
+            elif prop_name in ("SUMMARY", "LOCATION", "DESCRIPTION", "UID"):
+                current_event[prop_name] = _unescape_ics_text(prop_val.strip())
+
+    return events
+
+def _merge_match_fields(match_obj, existing):
+    """Préserve les champs enrichis manuellement d'un match existant vers match_obj."""
+    for score_field in ("score_home", "score_away"):
+        if existing.get(score_field) is not None:
+            match_obj[score_field] = existing[score_field]
+
+    for text_field in ("summary", "logo_home", "logo_away", "program_link"):
+        if existing.get(text_field) not in (None, ""):
+            match_obj[text_field] = existing[text_field]
+
+    if existing.get("custom_edited") is True:
+        match_obj["team_home"] = existing.get("team_home", match_obj.get("team_home", ""))
+        match_obj["team_away"] = existing.get("team_away", match_obj.get("team_away", ""))
+        match_obj["custom_edited"] = True
+
+def merge_calendar_matches(existing_matches, parsed_matches):
+    """Fusionne les matchs importés avec les matchs existants et trie par start_iso."""
+    existing_list = existing_matches or []
+    by_uid = {}
+    by_key = {}
+    for idx, match in enumerate(existing_list):
+        uid = (match.get("uid") or "").strip()
+        if uid and uid not in by_uid:
+            by_uid[uid] = idx
+        fallback_key = (match.get("start_iso") or "", match.get("raw_summary") or "")
+        if fallback_key not in by_key:
+            by_key[fallback_key] = idx
+
+    matched_indices = set()
+    seen_new_uids = set()
+    seen_new_keys = set()
+    merged = []
+
+    for parsed in parsed_matches:
+        match_obj = dict(parsed)
+        uid = (match_obj.get("uid") or "").strip()
+        fallback_key = (match_obj.get("start_iso") or "", match_obj.get("raw_summary") or "")
+
+        existing_idx = None
+        if uid and uid in by_uid:
+            existing_idx = by_uid[uid]
+        elif fallback_key in by_key:
+            existing_idx = by_key[fallback_key]
+
+        if existing_idx is not None:
+            if existing_idx in matched_indices:
+                continue
+            matched_indices.add(existing_idx)
+            _merge_match_fields(match_obj, existing_list[existing_idx])
+        else:
+            if uid:
+                if uid in seen_new_uids:
+                    continue
+                seen_new_uids.add(uid)
+            elif fallback_key in seen_new_keys:
+                continue
+            seen_new_keys.add(fallback_key)
+
+        merged.append(match_obj)
+
+    for idx, existing in enumerate(existing_list):
+        if idx not in matched_indices:
+            merged.append(existing)
+
+    merged.sort(key=lambda m: m.get("start_iso") or "")
+    return merged
+
+def merge_calendar_matches_auto(match_calendars, parsed_matches):
+    """Ventile et fusionne les matchs importés dans toutes les sections selon leur catégorie."""
+    if not isinstance(match_calendars, dict):
+        match_calendars = {}
+
+    by_uid = {}
+    by_key = {}
+    for sec, matches in match_calendars.items():
+        if not isinstance(matches, list):
+            continue
+        for idx, match in enumerate(matches):
+            uid = (match.get("uid") or "").strip()
+            if uid:
+                by_uid.setdefault(uid, []).append((sec, idx))
+            fallback_key = (match.get("start_iso") or "", match.get("raw_summary") or "")
+            by_key.setdefault(fallback_key, []).append((sec, idx))
+
+    consumed = set()
+    seen_uids = set()
+    seen_no_uid_keys = set()
+    merged_by_section = {sec: [] for sec in match_calendars.keys() if isinstance(match_calendars.get(sec), list)}
+
+    def _pick_candidate(candidates, preferred_sec):
+        unconsumed = [c for c in candidates if c not in consumed]
+        if not unconsumed:
+            return None
+        for sec, idx in unconsumed:
+            if sec == preferred_sec:
+                return (sec, idx)
+        return unconsumed[0]
+
+    for parsed in parsed_matches:
+        match_obj = dict(parsed)
+        uid = (match_obj.get("uid") or "").strip()
+        fallback_key = (match_obj.get("start_iso") or "", match_obj.get("raw_summary") or "")
+
+        if uid:
+            if uid in seen_uids:
+                continue
+            seen_uids.add(uid)
+        else:
+            if fallback_key in seen_no_uid_keys:
+                continue
+            seen_no_uid_keys.add(fallback_key)
+
+        target_section = _map_category_to_section(match_obj.get("category", "")) or "seniors"
+
+        chosen = None
+        if uid and uid in by_uid:
+            chosen = _pick_candidate(by_uid[uid], target_section)
+        if chosen is None and fallback_key in by_key:
+            chosen = _pick_candidate(by_key[fallback_key], target_section)
+
+        if chosen is not None:
+            src_sec, src_idx = chosen
+            consumed.add((src_sec, src_idx))
+            _merge_match_fields(match_obj, match_calendars[src_sec][src_idx])
+
+        merged_by_section.setdefault(target_section, []).append(match_obj)
+
+    for sec, matches in match_calendars.items():
+        if not isinstance(matches, list):
+            continue
+        for idx, existing in enumerate(matches):
+            if (sec, idx) not in consumed:
+                merged_by_section.setdefault(sec, []).append(existing)
+
+    for sec in merged_by_section:
+        merged_by_section[sec].sort(key=lambda m: m.get("start_iso") or "")
+
+    match_calendars.clear()
+    match_calendars.update(merged_by_section)
+    return match_calendars
+
+@app.route('/api/calendar/import_ics', methods=['POST'])
+def import_calendar_ics():
+    if not session.get('admin_logged_in'):
+        return jsonify({"error": "Unauthorized"}), 401
+
+    try:
+        if 'file' not in request.files:
+            return jsonify({"error": "No file part"}), 400
+
+        file = request.files['file']
+        filename = (file.filename or '').strip()
+        if not filename:
+            return jsonify({"error": "No selected file"}), 400
+        if not filename.lower().endswith('.ics'):
+            return jsonify({"error": "Invalid file extension (.ics required)"}), 400
+
+        section_id = (request.form.get('section_id') or 'auto').strip() or 'auto'
+
+        raw_bytes = file.read()
+        try:
+            ics_text = raw_bytes.decode('utf-8-sig')
+        except UnicodeDecodeError:
+            ics_text = raw_bytes.decode('latin-1')
+
+        if not ics_text.strip():
+            return jsonify({"error": "Empty ICS file"}), 400
+
+        parsed_matches = parse_ics_events(ics_text)
+
+        if not os.path.exists(DATA_FILE):
+            return jsonify({"error": "No data file"}), 500
+
+        with open(DATA_FILE, 'r', encoding='utf-8') as f:
+            site_data = json.load(f)
+
+        site_data.setdefault("match_calendars", {})
+
+        if section_id == 'auto':
+            merge_calendar_matches_auto(site_data["match_calendars"], parsed_matches)
+            with open(DATA_FILE, 'w', encoding='utf-8') as f:
+                json.dump(site_data, f, ensure_ascii=False, indent=4)
+
+            counts = {sec: len(lst) for sec, lst in site_data["match_calendars"].items() if isinstance(lst, list)}
+            return jsonify({
+                "success": True,
+                "section_id": "auto",
+                "counts": counts,
+                "match_calendars": site_data["match_calendars"]
+            })
+
+        existing_matches = site_data["match_calendars"].get(section_id, [])
+        merged = merge_calendar_matches(existing_matches, parsed_matches)
+        site_data["match_calendars"][section_id] = merged
+
+        with open(DATA_FILE, 'w', encoding='utf-8') as f:
+            json.dump(site_data, f, ensure_ascii=False, indent=4)
+
+        counts = {sec: len(lst) for sec, lst in site_data["match_calendars"].items() if isinstance(lst, list)}
+        return jsonify({
+            "success": True,
+            "section_id": section_id,
+            "count": len(merged),
+            "matches": merged,
+            "counts": counts,
+            "match_calendars": site_data["match_calendars"]
+        })
+    except Exception as e:
+        log_error(f"Error importing ICS calendar: {str(e)}")
+        return jsonify({"error": "Failed to import ICS calendar"}), 500
 
 if __name__ == '__main__':
     try:

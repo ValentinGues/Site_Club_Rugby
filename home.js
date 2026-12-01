@@ -37,8 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function formatTeamName(name) {
-        if (!name) return '';
-        return name.replace(' ', '<br>');
+        return name ? String(name).trim() : '';
     }
 
     function getOrderedOfficialSections(sections) {
@@ -161,33 +160,44 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Dimanche (0), Lundi (1), ou Mardi (2) avant 12h00 -> Dernier Match
         const showLastMatch = (day === 0 || day === 1 || (day === 2 && hours < 12));
+        const { nextMatch, lastMatch } = resolveSectionMatches(data, 'seniors', now);
 
-        if (showLastMatch && data.last_match) {
-            const lm = data.last_match;
+        const buildTeamLogoHtml = (teamName, explicitLogo) => {
+            const logoSrc = resolveTeamLogo(teamName, explicitLogo, data);
+            return logoSrc
+                ? `<img src="${logoSrc}" alt="${teamName || ''}" class="team-logo-img" onerror="this.style.display='none'">`
+                : '';
+        };
+
+        function renderLastMatch(lm) {
             titleEl.textContent = 'DERNIER MATCH | RÉGIONALE 1';
 
             if (metaEl) {
                 metaEl.textContent = '';
                 metaEl.classList.add('hidden');
             }
-
-            scoreContainer.innerHTML = `
-                <div class="team">
-                    <img src="${lm.logo_home}" alt="${lm.team_home}" class="team-logo-img">
-                    <span class="team-name">${formatTeamName(lm.team_home)}</span>
-                </div>
-                <div class="score">${lm.score_home} - ${lm.score_away}</div>
-                <div class="team">
-                    <span class="team-name">${formatTeamName(lm.team_away)}</span>
-                    <img src="${lm.logo_away}" alt="${lm.team_away}" class="team-logo-img">
-                </div>
-            `;
-
             if (actionBtn) {
                 actionBtn.classList.add('hidden');
             }
-        } else if (data.next_match) {
-            const nm = data.next_match;
+
+            const scoreHtml = hasValidScores(lm)
+                ? `<div class="score">${lm.score_home} - ${lm.score_away}</div>`
+                : '<div class="score score-pending">Score en attente</div>';
+
+            scoreContainer.innerHTML = `
+                <div class="team">
+                    ${buildTeamLogoHtml(lm.team_home, lm.logo_home)}
+                    <span class="team-name">${formatTeamName(lm.team_home)}</span>
+                </div>
+                ${scoreHtml}
+                <div class="team">
+                    <span class="team-name">${formatTeamName(lm.team_away)}</span>
+                    ${buildTeamLogoHtml(lm.team_away, lm.logo_away)}
+                </div>
+            `;
+        }
+
+        function renderNextMatch(nm) {
             titleEl.textContent = 'PROCHAIN MATCH | RÉGIONALE 1';
 
             if (metaEl) {
@@ -198,13 +208,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
             scoreContainer.innerHTML = `
                 <div class="team">
-                    <img src="${nm.logo_home}" alt="${nm.team_home}" class="team-logo-img">
+                    ${buildTeamLogoHtml(nm.team_home, nm.logo_home)}
                     <span class="team-name">${formatTeamName(nm.team_home)}</span>
                 </div>
                 <div class="score vs-badge">VS</div>
                 <div class="team">
                     <span class="team-name">${formatTeamName(nm.team_away)}</span>
-                    <img src="${nm.logo_away}" alt="${nm.team_away}" class="team-logo-img">
+                    ${buildTeamLogoHtml(nm.team_away, nm.logo_away)}
                 </div>
             `;
 
@@ -216,23 +226,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     window.location.href = 'championnat.html?section=seniors';
                 };
             }
-        } else if (data.last_match) {
-            // Fallback au cas où next_match est absent
-            const lm = data.last_match;
-            titleEl.textContent = 'DERNIER MATCH | RÉGIONALE 1';
-            if (metaEl) metaEl.classList.add('hidden');
-            if (actionBtn) actionBtn.classList.add('hidden');
-            scoreContainer.innerHTML = `
-                <div class="team">
-                    <img src="${lm.logo_home}" alt="${lm.team_home}" class="team-logo-img">
-                    <span class="team-name">${formatTeamName(lm.team_home)}</span>
-                </div>
-                <div class="score">${lm.score_home} - ${lm.score_away}</div>
-                <div class="team">
-                    <span class="team-name">${formatTeamName(lm.team_away)}</span>
-                    <img src="${lm.logo_away}" alt="${lm.team_away}" class="team-logo-img">
-                </div>
-            `;
+        }
+
+        if (showLastMatch && lastMatch) {
+            renderLastMatch(lastMatch);
+        } else if (nextMatch) {
+            renderNextMatch(nextMatch);
+        } else if (lastMatch) {
+            renderLastMatch(lastMatch);
         }
     }
 

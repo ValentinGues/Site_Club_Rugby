@@ -110,31 +110,42 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function buildLogoImg(src, alt) {
         if (!src) return '';
-        return `<img src="${src}" alt="${alt || 'Logo'}" class="club-logo-sm">`;
+        return `<img src="${src}" alt="${alt || 'Logo'}" class="club-logo-sm" onerror="this.style.display='none'">`;
     }
 
     function renderCalendarForSection(section) {
+        const { nextMatch: nm, lastMatch: lm } = resolveSectionMatches(clubData, section.id, new Date());
+
         // 1. Dernier Match / Plateau
-        const lm = section.last_match || (section.id === 'seniors' ? clubData.last_match : null);
+        if (pastMatchLabelEl) {
+            pastMatchLabelEl.textContent =
+                section.id === 'ecole-de-rugby' ? 'Dernier Plateau / Rassemblement' : 'Dernier Match';
+        }
+
         if (lm && pastMatchTeamsEl) {
-            if (section.id === 'ecole-de-rugby') {
-                pastMatchLabelEl.textContent = 'Dernier Plateau / Rassemblement';
-            } else {
-                pastMatchLabelEl.textContent = 'Dernier Match';
+            let scoreClass = 'pending';
+            let scoreDisplay = 'Score en attente';
+
+            if (hasValidScores(lm)) {
+                const sh = Number(lm.score_home);
+                const sa = Number(lm.score_away);
+                scoreClass = 'draw';
+                if (sh > sa) scoreClass = 'win';
+                else if (sh < sa) scoreClass = 'lose';
+
+                scoreDisplay =
+                    section.id === 'ecole-de-rugby' && sh === 1 && sa === 1
+                        ? 'PLATEAU FFR'
+                        : `${lm.score_home} - ${lm.score_away}`;
             }
 
-            let scoreClass = 'draw';
-            if (lm.score_home > lm.score_away) scoreClass = 'win';
-            else if (lm.score_home < lm.score_away) scoreClass = 'lose';
-
-            const scoreDisplay = (section.id === 'ecole-de-rugby' && lm.score_home === 1 && lm.score_away === 1)
-                ? 'PLATEAU FFR'
-                : `${lm.score_home} - ${lm.score_away}`;
+            const homeLogo = resolveTeamLogo(lm.team_home, lm.logo_home, clubData);
+            const awayLogo = resolveTeamLogo(lm.team_away, lm.logo_away, clubData);
 
             pastMatchTeamsEl.innerHTML = `
-                <span class="match-team-item">${buildLogoImg(lm.logo_home, lm.team_home)} ${lm.team_home}</span>
+                <span class="match-team-item">${buildLogoImg(homeLogo, lm.team_home)} ${lm.team_home || ''}</span>
                 <span class="match-score ${scoreClass}">${scoreDisplay}</span>
-                <span class="match-team-item">${lm.team_away} ${buildLogoImg(lm.logo_away, lm.team_away)}</span>
+                <span class="match-team-item">${lm.team_away || ''} ${buildLogoImg(awayLogo, lm.team_away)}</span>
             `;
 
             if (lm.summary) {
@@ -142,10 +153,12 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 currentSummary = 'Aucun résumé disponible pour cette rencontre.';
             }
+        } else if (pastMatchTeamsEl) {
+            pastMatchTeamsEl.textContent = 'Aucune rencontre passée enregistrée.';
+            currentSummary = 'Aucun résumé disponible pour cette rencontre.';
         }
 
         // 2. Prochain Match / Tournoi
-        const nm = section.next_match || (section.id === 'seniors' ? clubData.next_match : null);
         if (nm) {
             if (nextMatchDateEl) {
                 nextMatchDateEl.textContent = `${nm.date || 'À venir'} (À venir)`;
@@ -154,34 +167,57 @@ document.addEventListener('DOMContentLoaded', () => {
                 nextMatchLocationEl.textContent = nm.location ? `📍 ${nm.location}` : '';
             }
             if (nextMatchTeamsEl) {
+                const homeLogo = resolveTeamLogo(nm.team_home, nm.logo_home, clubData);
+                const awayLogo = resolveTeamLogo(nm.team_away, nm.logo_away, clubData);
+
                 nextMatchTeamsEl.innerHTML = `
-                    <span class="match-team-item">${buildLogoImg(nm.logo_home, nm.team_home)} ${nm.team_home || ''}</span>
+                    <span class="match-team-item">${buildLogoImg(homeLogo, nm.team_home)} ${nm.team_home || ''}</span>
                     <span class="match-vs">VS</span>
-                    <span class="match-team-item">${nm.team_away || ''} ${buildLogoImg(nm.logo_away, nm.team_away)}</span>
+                    <span class="match-team-item">${nm.team_away || ''} ${buildLogoImg(awayLogo, nm.team_away)}</span>
                 `;
             }
             if (nextMatchBtnEl) {
                 nextMatchBtnEl.href = nm.program_link || '#';
                 nextMatchBtnEl.textContent = section.id === 'ecole-de-rugby' ? 'Infos du plateau' : 'Programme du match';
             }
+        } else {
+            if (nextMatchDateEl) nextMatchDateEl.textContent = 'Aucune rencontre programmée';
+            if (nextMatchLocationEl) nextMatchLocationEl.textContent = '';
+            if (nextMatchTeamsEl) nextMatchTeamsEl.textContent = 'Calendrier en attente de mise à jour.';
+            if (nextMatchBtnEl) {
+                nextMatchBtnEl.href = '#';
+                nextMatchBtnEl.textContent = section.id === 'ecole-de-rugby' ? 'Infos du plateau' : 'Programme du match';
+            }
         }
     }
 
     function renderRankingOrSectionInfo(section) {
-        if (section.id === 'seniors') {
-            if (leftPanelTitleEl) leftPanelTitleEl.textContent = 'CLASSEMENT RÉGIONALE 1';
+        const sectionRanking =
+            clubData.rankings &&
+            Array.isArray(clubData.rankings[section.id]) &&
+            clubData.rankings[section.id].length > 0
+                ? clubData.rankings[section.id]
+                : (section.id === 'seniors' ? clubData.ranking : null);
+
+        if (Array.isArray(sectionRanking) && sectionRanking.length > 0) {
+            if (leftPanelTitleEl) {
+                leftPanelTitleEl.textContent = section.id === 'seniors'
+                    ? 'CLASSEMENT RÉGIONALE 1'
+                    : `CLASSEMENT ${(section.short_title || section.name).toUpperCase()}`;
+            }
             if (rankingTableWrapper) rankingTableWrapper.classList.remove('hidden');
             if (sectionCompInfoEl) sectionCompInfoEl.classList.add('hidden');
 
-            if (rankingBodyEl && clubData.ranking) {
+            if (rankingBodyEl) {
                 rankingBodyEl.innerHTML = '';
-                clubData.ranking.forEach(team => {
-                    const isBec = team.equipe.includes('Bordeaux EC') || team.equipe === 'BEC';
+                sectionRanking.forEach((team, idx) => {
+                    const teamName = team.equipe || '';
+                    const isBec = teamName.includes('Bordeaux EC') || teamName === 'BEC';
                     const tr = document.createElement('tr');
                     if (isBec) tr.className = 'highlight';
 
                     const tdPos = document.createElement('td');
-                    tdPos.textContent = team.pos;
+                    tdPos.textContent = team.pos !== undefined ? team.pos : idx + 1;
 
                     const tdLogo = document.createElement('td');
                     if (team.logo) {
@@ -198,10 +234,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     const tdEquipe = document.createElement('td');
                     if (isBec) {
                         const strong = document.createElement('strong');
-                        strong.textContent = team.equipe;
+                        strong.textContent = teamName;
                         tdEquipe.appendChild(strong);
                     } else {
-                        tdEquipe.textContent = team.equipe;
+                        tdEquipe.textContent = teamName;
                     }
 
                     const tdPts = document.createElement('td');
@@ -226,7 +262,15 @@ document.addEventListener('DOMContentLoaded', () => {
             if (rankingTableWrapper) rankingTableWrapper.classList.add('hidden');
             if (sectionCompInfoEl) {
                 sectionCompInfoEl.classList.remove('hidden');
-                if (section.id === 'm19') {
+                if (section.id === 'seniors') {
+                    if (leftPanelTitleEl) leftPanelTitleEl.textContent = 'CLASSEMENT RÉGIONALE 1';
+                    sectionCompInfoEl.innerHTML = `
+                        <div class="comp-info-card">
+                            <h3>Classement Régionale 1</h3>
+                            <p>Le classement de la poule n'a pas encore été renseigné.</p>
+                        </div>
+                    `;
+                } else if (section.id === 'm19') {
                     if (leftPanelTitleEl) leftPanelTitleEl.textContent = 'COMPÉTITION JUNIORS M19';
                     sectionCompInfoEl.innerHTML = `
                         <div class="comp-info-card">

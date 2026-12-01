@@ -6,7 +6,7 @@
     <title>Administration - BEC Rugby</title>
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="admin.css?v=4">
 </head>
 <body>
     <div id="bg-container" style="background-image: url('Fond.jpg'); background-size: cover; filter: brightness(0.4);"></div>
@@ -36,6 +36,7 @@
                 <button class="tab-btn" data-target="tab-news">Actualités</button>
                 <button class="tab-btn" data-target="tab-photos">Albums Photos</button>
                 <button class="tab-btn" data-target="tab-carpool" style="background-color: var(--secondary-gold); color: black;">Covoiturages</button>
+                <button class="tab-btn" data-target="tab-calendar" id="tab-btn-calendar">Calendrier ICS <span id="calendar-missing-badge" class="tab-badge hidden">0</span></button>
                 <button class="tab-btn" data-target="tab-support">Support & FAQ</button>
             </div>
 
@@ -82,8 +83,19 @@
             </div>
 
             <div class="tab-content" id="tab-ranking">
-                <h3>Classement Régionale 1</h3>
-                <p style="font-size: 14px; opacity: 0.8;">Modifiez les points et matchs joués. Les lignes seront sauvegardées dans cet ordre.</p>
+                <h3>Classements par Catégorie</h3>
+                <p style="font-size: 14px; opacity: 0.8;">Sélectionnez une catégorie, modifiez les points et matchs joués, ou pré-remplissez les équipes depuis le calendrier ICS. Les lignes seront sauvegardées dans cet ordre.</p>
+                <div class="form-group ranking-controls-bar">
+                    <div class="ranking-control-field">
+                        <label for="ranking-section-select">Catégorie</label>
+                        <select id="ranking-section-select"></select>
+                    </div>
+                    <div class="ranking-control-actions">
+                        <button type="button" id="btn-add-ranking-team" class="btn-join">+ Ajouter une équipe</button>
+                        <button type="button" id="btn-seed-ranking-ics" class="btn-join btn-ranking-secondary">Pré-remplir depuis le calendrier ICS</button>
+                    </div>
+                    <div id="ranking-seed-status" class="ics-import-status"></div>
+                </div>
                 <table class="ranking-table" style="width: 100%; margin-top: 15px;">
                     <thead>
                         <tr>
@@ -92,6 +104,7 @@
                             <th>Pts</th>
                             <th>J</th>
                             <th>Diff</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody id="admin-ranking-body">
@@ -145,6 +158,34 @@
                 <div id="admin-carpool-list"></div>
             </div>
 
+            <div class="tab-content" id="tab-calendar">
+                <h3>Calendrier ICS &amp; Saisie des Scores</h3>
+                <p style="font-size: 14px; opacity: 0.8; margin-bottom: 15px;">Importez un fichier calendrier <code>.ics</code> (détection automatique multi-catégories ou section ciblée). Les matchs passés sans score apparaissent en rouge jusqu'à la saisie des deux scores.</p>
+                <div class="form-group calendar-import-box">
+                    <div class="calendar-controls-row">
+                        <div class="calendar-control-field">
+                            <label for="ics-import-target">Destination d'import</label>
+                            <select id="ics-import-target">
+                                <option value="auto" selected>Détection automatique (toutes catégories)</option>
+                            </select>
+                        </div>
+                        <div class="calendar-control-field">
+                            <label for="ics-file-input">Fichier calendrier (.ics)</label>
+                            <input type="file" id="ics-file-input" accept=".ics,text/calendar">
+                        </div>
+                        <button type="button" id="btn-import-ics" class="btn-join">Importer (.ics)</button>
+                    </div>
+                    <div class="calendar-controls-row" style="margin-top: 10px;">
+                        <div class="calendar-control-field">
+                            <label for="calendar-section-select">Afficher le calendrier de la section</label>
+                            <select id="calendar-section-select"></select>
+                        </div>
+                    </div>
+                    <div id="ics-import-status" class="ics-import-status"></div>
+                </div>
+                <div id="admin-calendar-list"></div>
+            </div>
+
             <div class="tab-content" id="tab-support">
                 <h3>Messages de Contact reçus</h3>
                 <p style="font-size: 14px; opacity: 0.8; margin-bottom: 15px;">Demandes envoyées depuis la page Support.</p>
@@ -172,6 +213,8 @@
         </div>
     </div>
 
-    <script src="admin.js"></script>
+    <script src="api-utils.js?v=1"></script>
+    <script src="calendar-utils.js?v=1"></script>
+    <script src="admin.js?v=4"></script>
 </body>
 </html>

@@ -94,7 +94,16 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/ScrollTrigger.min.js"></script>
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
     <script type="module" src="app.js?v=3"></script>
+    <script src="api-utils.js?v=1"></script>
     <script>
         document.getElementById('carpool-form').addEventListener('submit', (e) => {
             e.preventDefault();
@@ -117,25 +126,24 @@
                 contact: document.getElementById('cp-contact').value
             };
 
-            fetch('/api/carpool', {
+            fetchJson('/api/carpool', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify(payload)
             })
-            .then(res => res.json())
             .then(data => {
-                if(data.success) {
+                if (data.success) {
                     document.getElementById('carpool-form').style.display = 'none';
                     document.getElementById('cp-success').style.display = 'block';
                 } else {
-                    alert('Erreur lors de la publication : ' + data.error);
+                    alert('Erreur lors de la publication : ' + (data.error || 'Réponse invalide du serveur'));
                 }
             })
             .catch(err => {
                 console.error(err);
-                alert('Erreur réseau');
+                alert('Erreur lors de la publication : ' + err.message);
             });
         });
 
@@ -152,8 +160,7 @@
 
                 timeout = setTimeout(() => {
                     // API du gouvernement français
-                    fetch(`https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(query)}&lat=44.837789&lon=-0.57918&limit=5`)
-                        .then(res => res.json())
+                    fetchJson(`https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(query)}&lat=44.837789&lon=-0.57918&limit=5`)
                         .then(data => {
                             datalist.innerHTML = '';
                             if (data.features && data.features.length > 0) {

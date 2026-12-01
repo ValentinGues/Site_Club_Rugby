@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const loginError = document.getElementById('login-error');
     
     let siteData = {};
+    let currentRankingSection = 'seniors';
 
     // Vérifier si déjà connecté
     fetch('/api/check_auth')
@@ -75,22 +76,22 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function populateForm() {
-        if(!siteData.last_match) return;
-        
-        // Remplir les scores
-        document.getElementById('score-team-home').value = siteData.last_match.team_home || "";
-        document.getElementById('score-logo-home').value = siteData.last_match.logo_home || "";
-        document.getElementById('score-home-val').value = siteData.last_match.score_home !== undefined ? siteData.last_match.score_home : "";
-        
-        document.getElementById('score-team-away').value = siteData.last_match.team_away || "";
-        document.getElementById('score-logo-away').value = siteData.last_match.logo_away || "";
-        document.getElementById('score-away-val').value = siteData.last_match.score_away !== undefined ? siteData.last_match.score_away : "";
-        
-        const veoInput = document.getElementById('score-veo-link');
-        if (veoInput) {
-            veoInput.value = siteData.last_match.veo_link || "";
+        if (siteData.last_match) {
+            // Remplir les scores
+            document.getElementById('score-team-home').value = siteData.last_match.team_home || "";
+            document.getElementById('score-logo-home').value = siteData.last_match.logo_home || "";
+            document.getElementById('score-home-val').value = siteData.last_match.score_home !== undefined ? siteData.last_match.score_home : "";
+            
+            document.getElementById('score-team-away').value = siteData.last_match.team_away || "";
+            document.getElementById('score-logo-away').value = siteData.last_match.logo_away || "";
+            document.getElementById('score-away-val').value = siteData.last_match.score_away !== undefined ? siteData.last_match.score_away : "";
+            
+            const veoInput = document.getElementById('score-veo-link');
+            if (veoInput) {
+                veoInput.value = siteData.last_match.veo_link || "";
+            }
+            document.getElementById('score-summary').value = siteData.last_match.summary || "";
         }
-        document.getElementById('score-summary').value = siteData.last_match.summary || "";
 
         // Remplir le Prochain Match
         if(siteData.next_match) {
@@ -100,7 +101,9 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('next-program-link').value = siteData.next_match.program_link || "";
         }
 
-        // Remplir le classement avec boutons de réorganisation
+        // Initialiser et remplir les classements par catégorie
+        ensureRankingsInitialized();
+        populateRankingSections();
         renderRankingAdmin();
 
         // Remplir Actualités
@@ -112,9 +115,402 @@ document.addEventListener('DOMContentLoaded', () => {
         // Remplir Covoiturage
         renderCarpoolsAdmin();
 
+        // Remplir Calendrier ICS
+        populateCalendarSections();
+        renderCalendarAdmin();
+        updateCalendarMissingBadge();
+
         // Remplir Support & FAQ
         renderSupportAdmin();
         renderFaqAdmin();
+    }
+
+    function updateCalendarMissingBadge() {
+        const badge = document.getElementById('calendar-missing-badge');
+        if (!badge) return;
+        const missingCount = countAllMissingScores(siteData, new Date());
+        if (missingCount > 0) {
+            badge.textContent = String(missingCount);
+            badge.classList.remove('hidden');
+        } else {
+            badge.textContent = '0';
+            badge.classList.add('hidden');
+        }
+    }
+
+    function getCalendarSectionsList() {
+        const baseSections = Array.isArray(siteData.sections) && siteData.sections.length > 0
+            ? siteData.sections.map(sec => ({
+                id: sec.id,
+                name: sec.name || sec.short_title || sec.id
+            }))
+            : [
+                { id: 'seniors', name: 'Séniors' },
+                { id: 'm19', name: 'Juniors M19' },
+                { id: 'm16', name: 'Cadets M16' },
+                { id: 'ecole-de-rugby', name: 'École de Rugby' }
+            ];
+
+        if (!baseSections.some(sec => sec && sec.id === 'reserves')) {
+            const seniorsIdx = baseSections.findIndex(sec => sec && sec.id === 'seniors');
+            const reserveEntry = { id: 'reserves', name: 'Réserve (Seniors)' };
+            if (seniorsIdx !== -1) {
+                baseSections.splice(seniorsIdx + 1, 0, reserveEntry);
+            } else {
+                baseSections.push(reserveEntry);
+            }
+        }
+        return baseSections;
+    }
+
+    function fillSectionSelect(selectEl, sections, config = {}) {
+        if (!selectEl) return;
+        const { includeAuto = false, defaultValue = '' } = config;
+        const previousValue = selectEl.value || defaultValue;
+        selectEl.innerHTML = '';
+
+        if (includeAuto) {
+            const autoOpt = document.createElement('option');
+            autoOpt.value = 'auto';
+            autoOpt.textContent = 'Détection automatique (toutes catégories)';
+            selectEl.appendChild(autoOpt);
+        }
+
+        sections.forEach(sec => {
+            if (!sec || !sec.id) return;
+            const opt = document.createElement('option');
+            opt.value = sec.id;
+            opt.textContent = sec.name;
+            selectEl.appendChild(opt);
+        });
+
+        if (previousValue && ((includeAuto && previousValue === 'auto') || sections.some(sec => sec && sec.id === previousValue))) {
+            selectEl.value = previousValue;
+        } else if (includeAuto) {
+            selectEl.value = 'auto';
+        }
+    }
+
+    function populateCalendarSections() {
+        const displaySelect = document.getElementById('calendar-section-select');
+        const importSelect = document.getElementById('ics-import-target');
+        const sections = getCalendarSectionsList();
+
+        fillSectionSelect(displaySelect, sections);
+        fillSectionSelect(importSelect, sections, { includeAuto: true, defaultValue: 'auto' });
+    }
+
+    function ensureRankingsInitialized() {
+        if (!siteData.rankings || typeof siteData.rankings !== 'object' || Array.isArray(siteData.rankings)) {
+            siteData.rankings = {};
+        }
+        if (!Array.isArray(siteData.rankings.seniors) && Array.isArray(siteData.ranking)) {
+            siteData.rankings.seniors = siteData.ranking.map(team => ({ ...team }));
+        }
+    }
+
+    function getActiveRankingList() {
+        ensureRankingsInitialized();
+        if (!Array.isArray(siteData.rankings[currentRankingSection])) {
+            siteData.rankings[currentRankingSection] = [];
+        }
+        return siteData.rankings[currentRankingSection];
+    }
+
+    function populateRankingSections() {
+        const selectEl = document.getElementById('ranking-section-select');
+        const sections = getCalendarSectionsList();
+        fillSectionSelect(selectEl, sections, { defaultValue: currentRankingSection || 'seniors' });
+        if (selectEl && selectEl.value) {
+            currentRankingSection = selectEl.value;
+        }
+    }
+
+    function updateMatchStatusVisual(row, badgeEl, match, now) {
+        const isPast = isMatchPast(match, now);
+        const isMissing = isMatchMissingScore(match, now);
+
+        row.classList.toggle('match-missing-score', isMissing);
+        if (isMissing) {
+            badgeEl.className = 'calendar-match-badge badge-missing-score';
+            badgeEl.textContent = 'Score manquant';
+        } else if (isPast) {
+            badgeEl.className = 'calendar-match-badge badge-played';
+            badgeEl.textContent = 'Joué';
+        } else {
+            badgeEl.className = 'calendar-match-badge badge-upcoming';
+            badgeEl.textContent = 'À venir';
+        }
+    }
+
+    function createCalendarScoreInput(match, field, label, onUpdate) {
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.min = '0';
+        input.step = '1';
+        input.placeholder = '-';
+        input.setAttribute('aria-label', label);
+        input.value =
+            match[field] !== null && match[field] !== undefined && match[field] !== ''
+                ? String(match[field])
+                : '';
+
+        input.addEventListener('input', () => {
+            const raw = input.value.trim();
+            if (raw === '') {
+                match[field] = null;
+            } else {
+                const parsed = parseInt(raw, 10);
+                match[field] = Number.isNaN(parsed) ? null : parsed;
+            }
+            onUpdate();
+        });
+        return input;
+    }
+
+    function createCalendarTextInput(match, field, placeholder, ariaLabel, extraClass) {
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = extraClass ? `calendar-edit-input ${extraClass}` : 'calendar-edit-input';
+        input.placeholder = placeholder;
+        input.setAttribute('aria-label', ariaLabel);
+        input.value = match[field] || '';
+
+        input.addEventListener('input', () => {
+            match[field] = input.value;
+            match.custom_edited = true;
+        });
+        return input;
+    }
+
+    function renderCalendarAdmin() {
+        const container = document.getElementById('admin-calendar-list');
+        const select = document.getElementById('calendar-section-select');
+        if (!container || !select) return;
+
+        const sectionId = select.value;
+        const matches =
+            siteData.match_calendars && Array.isArray(siteData.match_calendars[sectionId])
+                ? siteData.match_calendars[sectionId]
+                : [];
+
+        container.innerHTML = '';
+        if (matches.length === 0) {
+            container.innerHTML = '<p style="color: #666; font-style: italic;">Aucun match importé pour cette section.</p>';
+            return;
+        }
+
+        const now = new Date();
+        matches.forEach((match) => {
+            const row = document.createElement('div');
+            row.className = 'calendar-match-item';
+
+            const infoDiv = document.createElement('div');
+            infoDiv.className = 'calendar-match-info';
+
+            const headerDiv = document.createElement('div');
+            headerDiv.className = 'calendar-match-header';
+
+            const dateSpan = document.createElement('span');
+            dateSpan.textContent = match.date || match.start_iso || 'Date inconnue';
+
+            const badgeEl = document.createElement('span');
+            headerDiv.appendChild(dateSpan);
+            headerDiv.appendChild(badgeEl);
+
+            const editFieldsDiv = document.createElement('div');
+            editFieldsDiv.className = 'calendar-edit-fields';
+
+            const teamsRow = document.createElement('div');
+            teamsRow.className = 'calendar-edit-row';
+
+            const homeNameInput = createCalendarTextInput(
+                match,
+                'team_home',
+                'Équipe Domicile / Événement',
+                'Équipe Domicile'
+            );
+            const vsSpan = document.createElement('span');
+            vsSpan.className = 'calendar-edit-vs';
+            vsSpan.textContent = 'vs';
+            const awayNameInput = createCalendarTextInput(
+                match,
+                'team_away',
+                'Équipe Extérieur (optionnel)',
+                'Équipe Extérieur'
+            );
+
+            teamsRow.appendChild(homeNameInput);
+            teamsRow.appendChild(vsSpan);
+            teamsRow.appendChild(awayNameInput);
+
+            const summaryInput = createCalendarTextInput(
+                match,
+                'raw_summary',
+                "Nom de l'événement / Libellé (optionnel)",
+                "Nom de l'événement ou libellé",
+                'calendar-summary-input'
+            );
+
+            editFieldsDiv.appendChild(teamsRow);
+            editFieldsDiv.appendChild(summaryInput);
+
+            infoDiv.appendChild(headerDiv);
+            infoDiv.appendChild(editFieldsDiv);
+
+            if (match.location) {
+                const locDiv = document.createElement('div');
+                locDiv.className = 'calendar-match-location';
+                locDiv.textContent = match.location;
+                infoDiv.appendChild(locDiv);
+            }
+
+            const scoresDiv = document.createElement('div');
+            scoresDiv.className = 'calendar-score-inputs';
+
+            const refreshRow = () => {
+                updateMatchStatusVisual(row, badgeEl, match, new Date());
+                updateCalendarMissingBadge();
+            };
+
+            const homeInput = createCalendarScoreInput(
+                match,
+                'score_home',
+                `Score domicile (${match.team_home || 'Domicile'})`,
+                refreshRow
+            );
+            const sepSpan = document.createElement('span');
+            sepSpan.className = 'calendar-score-sep';
+            sepSpan.textContent = '-';
+            const awayInput = createCalendarScoreInput(
+                match,
+                'score_away',
+                `Score extérieur (${match.team_away || 'Extérieur'})`,
+                refreshRow
+            );
+
+            scoresDiv.appendChild(homeInput);
+            scoresDiv.appendChild(sepSpan);
+            scoresDiv.appendChild(awayInput);
+
+            row.appendChild(infoDiv);
+            row.appendChild(scoresDiv);
+
+            updateMatchStatusVisual(row, badgeEl, match, now);
+            container.appendChild(row);
+        });
+    }
+
+    const calendarSectionSelect = document.getElementById('calendar-section-select');
+    if (calendarSectionSelect) {
+        calendarSectionSelect.addEventListener('change', () => {
+            renderCalendarAdmin();
+        });
+    }
+
+    function formatImportSummaryMessage(resData, targetSection) {
+        const sectionsList = getCalendarSectionsList();
+        const labelFor = (id) => {
+            const found = sectionsList.find(s => s && s.id === id);
+            return found ? found.name : id;
+        };
+
+        const rawCounts = resData.counts_by_section || resData.imported_by_section || null;
+        if (rawCounts && typeof rawCounts === 'object') {
+            const parts = Object.keys(rawCounts)
+                .filter(k => Number(rawCounts[k]) > 0)
+                .map(k => `${labelFor(k)} (${rawCounts[k]})`);
+            if (parts.length > 0) {
+                return `Calendrier importé avec succès : ${parts.join(', ')}.`;
+            }
+        }
+
+        if (resData.match_calendars && typeof resData.match_calendars === 'object') {
+            const parts = Object.keys(resData.match_calendars)
+                .filter(k => Array.isArray(resData.match_calendars[k]) && resData.match_calendars[k].length > 0)
+                .map(k => `${labelFor(k)} (${resData.match_calendars[k].length})`);
+            if (parts.length > 0) {
+                return `Calendrier importé avec succès : ${parts.join(', ')}.`;
+            }
+        }
+
+        if (targetSection !== 'auto') {
+            const count =
+                siteData.match_calendars && Array.isArray(siteData.match_calendars[targetSection])
+                    ? siteData.match_calendars[targetSection].length
+                    : (resData.count || 0);
+            return `Calendrier importé avec succès pour ${labelFor(targetSection)} (${count} match(s)).`;
+        }
+
+        return 'Calendrier importé avec succès.';
+    }
+
+    const btnImportIcs = document.getElementById('btn-import-ics');
+    if (btnImportIcs) {
+        btnImportIcs.addEventListener('click', async () => {
+            const fileInputIcs = document.getElementById('ics-file-input');
+            const statusEl = document.getElementById('ics-import-status');
+            const importTargetEl = document.getElementById('ics-import-target');
+            const displaySelectEl = document.getElementById('calendar-section-select');
+            const targetSection = (importTargetEl && importTargetEl.value) ? importTargetEl.value : 'auto';
+
+            if (!fileInputIcs || !fileInputIcs.files || fileInputIcs.files.length === 0) {
+                alert('Veuillez sélectionner un fichier .ics à importer.');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', fileInputIcs.files[0]);
+            formData.append('section_id', targetSection);
+            formData.append('section', targetSection);
+
+            btnImportIcs.disabled = true;
+            if (statusEl) {
+                statusEl.textContent = 'Importation en cours...';
+                statusEl.style.color = 'var(--text-dark)';
+            }
+
+            try {
+                const resData = await fetchJson('/api/calendar/import_ics', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (resData.match_calendars && typeof resData.match_calendars === 'object') {
+                    siteData.match_calendars = resData.match_calendars;
+                } else if (Array.isArray(resData.matches) && targetSection !== 'auto') {
+                    if (!siteData.match_calendars) siteData.match_calendars = {};
+                    siteData.match_calendars[targetSection] = resData.matches;
+                } else {
+                    const freshData = await fetchJson('/api/data');
+                    siteData.match_calendars = freshData.match_calendars || {};
+                }
+
+                if (
+                    targetSection !== 'auto' &&
+                    displaySelectEl &&
+                    Array.from(displaySelectEl.options).some(opt => opt.value === targetSection)
+                ) {
+                    displaySelectEl.value = targetSection;
+                }
+
+                fileInputIcs.value = '';
+                renderCalendarAdmin();
+                updateCalendarMissingBadge();
+                if (statusEl) {
+                    statusEl.textContent = formatImportSummaryMessage(resData, targetSection);
+                    statusEl.style.color = 'green';
+                }
+            } catch (err) {
+                console.error('Erreur import ICS:', err);
+                if (statusEl) {
+                    statusEl.textContent = `Erreur : ${err.message}`;
+                    statusEl.style.color = '#dc3545';
+                }
+            } finally {
+                btnImportIcs.disabled = false;
+            }
+        });
     }
 
     function renderNewsAdmin() {
@@ -186,57 +582,215 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     function syncRankingInputs() {
+        const list = getActiveRankingList();
         document.querySelectorAll('.r-name').forEach(inp => {
             const idx = inp.dataset.idx;
-            if (siteData.ranking && siteData.ranking[idx]) siteData.ranking[idx].equipe = inp.value;
+            if (list[idx]) list[idx].equipe = inp.value;
         });
         document.querySelectorAll('.r-pts').forEach(inp => {
             const idx = inp.dataset.idx;
-            if (siteData.ranking && siteData.ranking[idx]) siteData.ranking[idx].pts = parseInt(inp.value, 10) || 0;
+            if (list[idx]) list[idx].pts = parseInt(inp.value, 10) || 0;
         });
         document.querySelectorAll('.r-j').forEach(inp => {
             const idx = inp.dataset.idx;
-            if (siteData.ranking && siteData.ranking[idx]) siteData.ranking[idx].j = parseInt(inp.value, 10) || 0;
+            if (list[idx]) list[idx].j = parseInt(inp.value, 10) || 0;
         });
         document.querySelectorAll('.r-diff').forEach(inp => {
             const idx = inp.dataset.idx;
-            if (siteData.ranking && siteData.ranking[idx]) siteData.ranking[idx].diff = inp.value;
+            if (list[idx]) list[idx].diff = inp.value;
         });
+        list.forEach((team, index) => {
+            team.pos = index + 1;
+        });
+    }
+
+    function createRankingCellInput(className, type, value, index) {
+        const input = document.createElement('input');
+        input.type = type;
+        input.className = className;
+        input.value = value !== undefined && value !== null ? String(value) : '';
+        input.dataset.idx = String(index);
+        return input;
     }
 
     function renderRankingAdmin() {
         const tbody = document.getElementById('admin-ranking-body');
-        if(!tbody) return;
+        if (!tbody) return;
+        const list = getActiveRankingList();
         tbody.innerHTML = '';
-        if(siteData.ranking) {
-            siteData.ranking.forEach((team, index) => {
-                team.pos = index + 1;
-                tbody.innerHTML += `
-                    <tr>
-                        <td style="white-space: nowrap;">
-                            <strong>${index + 1}</strong>
-                            <button type="button" class="btn-rank-move" onclick="window.moveRanking(${index}, -1)" ${index === 0 ? 'disabled' : ''} style="cursor:pointer; margin-left: 6px; padding: 2px 6px; font-size: 11px;">▲</button>
-                            <button type="button" class="btn-rank-move" onclick="window.moveRanking(${index}, 1)" ${index === siteData.ranking.length - 1 ? 'disabled' : ''} style="cursor:pointer; padding: 2px 6px; font-size: 11px;">▼</button>
-                        </td>
-                        <td><input type="text" class="txt-input r-name" value="${team.equipe}" data-idx="${index}"></td>
-                        <td><input type="number" class="r-pts" value="${team.pts}" data-idx="${index}"></td>
-                        <td><input type="number" class="r-j" value="${team.j}" data-idx="${index}"></td>
-                        <td><input type="text" class="r-diff" value="${team.diff}" data-idx="${index}"></td>
-                    </tr>
-                `;
-            });
+
+        if (list.length === 0) {
+            const emptyTr = document.createElement('tr');
+            const emptyTd = document.createElement('td');
+            emptyTd.colSpan = 6;
+            emptyTd.style.textAlign = 'center';
+            emptyTd.style.fontStyle = 'italic';
+            emptyTd.style.color = '#666';
+            emptyTd.textContent = 'Aucune équipe dans ce classement. Ajoutez une équipe ou pré-remplissez depuis le calendrier ICS.';
+            emptyTr.appendChild(emptyTd);
+            tbody.appendChild(emptyTr);
+            return;
         }
+
+        list.forEach((team, index) => {
+            team.pos = index + 1;
+            const tr = document.createElement('tr');
+
+            const tdPos = document.createElement('td');
+            tdPos.style.whiteSpace = 'nowrap';
+            const posStrong = document.createElement('strong');
+            posStrong.textContent = String(index + 1);
+
+            const btnUp = document.createElement('button');
+            btnUp.type = 'button';
+            btnUp.className = 'btn-rank-move';
+            btnUp.textContent = '▲';
+            btnUp.disabled = index === 0;
+            btnUp.style.cssText = 'cursor:pointer; margin-left: 6px; padding: 2px 6px; font-size: 11px;';
+            btnUp.addEventListener('click', () => window.moveRanking(index, -1));
+
+            const btnDown = document.createElement('button');
+            btnDown.type = 'button';
+            btnDown.className = 'btn-rank-move';
+            btnDown.textContent = '▼';
+            btnDown.disabled = index === list.length - 1;
+            btnDown.style.cssText = 'cursor:pointer; margin-left: 3px; padding: 2px 6px; font-size: 11px;';
+            btnDown.addEventListener('click', () => window.moveRanking(index, 1));
+
+            tdPos.appendChild(posStrong);
+            tdPos.appendChild(btnUp);
+            tdPos.appendChild(btnDown);
+
+            const tdName = document.createElement('td');
+            tdName.appendChild(createRankingCellInput('txt-input r-name', 'text', team.equipe || '', index));
+
+            const tdPts = document.createElement('td');
+            tdPts.appendChild(createRankingCellInput('r-pts', 'number', team.pts ?? 0, index));
+
+            const tdJ = document.createElement('td');
+            tdJ.appendChild(createRankingCellInput('r-j', 'number', team.j ?? 0, index));
+
+            const tdDiff = document.createElement('td');
+            tdDiff.appendChild(createRankingCellInput('r-diff', 'text', team.diff ?? '0', index));
+
+            const tdActions = document.createElement('td');
+            const btnDel = document.createElement('button');
+            btnDel.type = 'button';
+            btnDel.className = 'btn-rank-delete';
+            btnDel.textContent = 'Supprimer';
+            btnDel.addEventListener('click', () => window.removeRankingTeam(index));
+            tdActions.appendChild(btnDel);
+
+            tr.appendChild(tdPos);
+            tr.appendChild(tdName);
+            tr.appendChild(tdPts);
+            tr.appendChild(tdJ);
+            tr.appendChild(tdDiff);
+            tr.appendChild(tdActions);
+            tbody.appendChild(tr);
+        });
     }
 
     window.moveRanking = function(index, dir) {
         syncRankingInputs();
+        const list = getActiveRankingList();
         const targetIndex = index + dir;
-        if(targetIndex < 0 || targetIndex >= siteData.ranking.length) return;
-        const temp = siteData.ranking[index];
-        siteData.ranking[index] = siteData.ranking[targetIndex];
-        siteData.ranking[targetIndex] = temp;
+        if (targetIndex < 0 || targetIndex >= list.length) return;
+        const temp = list[index];
+        list[index] = list[targetIndex];
+        list[targetIndex] = temp;
         renderRankingAdmin();
     };
+
+    window.removeRankingTeam = function(index) {
+        syncRankingInputs();
+        const list = getActiveRankingList();
+        if (index < 0 || index >= list.length) return;
+        list.splice(index, 1);
+        renderRankingAdmin();
+    };
+
+    const rankingSectionSelect = document.getElementById('ranking-section-select');
+    if (rankingSectionSelect) {
+        rankingSectionSelect.addEventListener('change', () => {
+            syncRankingInputs();
+            currentRankingSection = rankingSectionSelect.value || 'seniors';
+            const statusEl = document.getElementById('ranking-seed-status');
+            if (statusEl) statusEl.textContent = '';
+            renderRankingAdmin();
+        });
+    }
+
+    const btnAddRankingTeam = document.getElementById('btn-add-ranking-team');
+    if (btnAddRankingTeam) {
+        btnAddRankingTeam.addEventListener('click', () => {
+            syncRankingInputs();
+            const list = getActiveRankingList();
+            list.push({
+                pos: list.length + 1,
+                equipe: 'Nouvelle équipe',
+                pts: 0,
+                j: 0,
+                diff: '0',
+                logo: ''
+            });
+            renderRankingAdmin();
+        });
+    }
+
+    const btnSeedRankingIcs = document.getElementById('btn-seed-ranking-ics');
+    if (btnSeedRankingIcs) {
+        btnSeedRankingIcs.addEventListener('click', () => {
+            syncRankingInputs();
+            const statusEl = document.getElementById('ranking-seed-status');
+            const matches =
+                siteData.match_calendars && Array.isArray(siteData.match_calendars[currentRankingSection])
+                    ? siteData.match_calendars[currentRankingSection]
+                    : [];
+
+            if (matches.length === 0) {
+                if (statusEl) {
+                    statusEl.textContent = 'Aucun match ICS trouvé pour cette catégorie.';
+                    statusEl.style.color = '#dc3545';
+                }
+                return;
+            }
+
+            const list = getActiveRankingList();
+            const existingNames = new Set(
+                list.map(t => (t.equipe || '').trim().toLowerCase()).filter(Boolean)
+            );
+            let addedCount = 0;
+
+            matches.forEach(m => {
+                [m.team_home, m.team_away].forEach(rawName => {
+                    const cleanName = (rawName || '').trim();
+                    if (!cleanName) return;
+                    const normalized = cleanName.toLowerCase();
+                    if (!existingNames.has(normalized)) {
+                        existingNames.add(normalized);
+                        list.push({
+                            pos: list.length + 1,
+                            equipe: cleanName,
+                            pts: 0,
+                            j: 0,
+                            diff: '0',
+                            logo: ''
+                        });
+                        addedCount += 1;
+                    }
+                });
+            });
+
+            renderRankingAdmin();
+            if (statusEl) {
+                statusEl.textContent = addedCount > 0
+                    ? `${addedCount} équipe(s) ajoutée(s) depuis le calendrier ICS.`
+                    : 'Toutes les équipes du calendrier ICS sont déjà présentes dans ce classement.';
+                statusEl.style.color = addedCount > 0 ? 'green' : 'var(--text-dark)';
+            }
+        });
+    }
 
     function renderSupportAdmin() {
         const supportList = document.getElementById('admin-support-list');
@@ -439,18 +993,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Collecter classement
         syncRankingInputs();
+        ensureRankingsInitialized();
+        siteData.ranking = Array.isArray(siteData.rankings.seniors) ? siteData.rankings.seniors : [];
 
         // Envoyer au serveur
         const msg = document.getElementById('save-msg');
         msg.textContent = "Sauvegarde en cours...";
         msg.style.color = "var(--text-dark)";
 
-        fetch('/api/data', {
+        fetchJson('/api/data', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify(siteData)
         })
-        .then(res => res.json())
         .then(data => {
             if(data.success) {
                 msg.textContent = "Modifications enregistrées avec succès !";
@@ -460,6 +1015,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 msg.textContent = "Erreur lors de la sauvegarde.";
                 msg.style.color = "red";
             }
+        })
+        .catch(err => {
+            console.error('Erreur sauvegarde:', err);
+            msg.textContent = `Erreur : ${err.message}`;
+            msg.style.color = "red";
         });
     });
 });

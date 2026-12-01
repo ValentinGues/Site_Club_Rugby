@@ -275,17 +275,29 @@
     font-family: var(--font-heading);
     margin-bottom: 15px;
     text-align: center;
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
-    justify-content: center;
-    gap: 12px;
-    flex-wrap: wrap;
+    gap: 14px;
 }
 
 .match-team-item {
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    min-width: 0;
+    font-size: 16px;
+    white-space: nowrap;
+}
+
+.match-team-item:first-child {
+    justify-content: flex-end;
+    text-align: right;
+}
+
+.match-team-item:last-child {
+    justify-content: flex-start;
+    text-align: left;
 }
 
 .match-score {
@@ -309,6 +321,12 @@
 .match-score.draw {
     background: #555;
     color: var(--cream-light);
+}
+
+.match-score.pending {
+    background: #6c757d;
+    color: var(--cream-light);
+    font-size: 13px;
 }
 
 .match-vs {
@@ -509,5 +527,20 @@
     }
     .page-title {
         font-size: 40px;
+    }
+}
+
+@media (max-width: 600px) {
+    .match-teams {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        gap: 8px;
+    }
+    .match-team-item,
+    .match-team-item:first-child,
+    .match-team-item:last-child {
+        white-space: normal;
+        justify-content: center;
+        text-align: center;
     }
 }

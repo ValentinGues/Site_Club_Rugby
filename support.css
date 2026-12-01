@@ -1,11 +1,37 @@
 /* Styles spécifiques à la page Support & FAQ */
 
+.page-header .page-title {
+    text-shadow:
+        1px 1px 0 var(--cream-light),
+        -1px -1px 0 var(--cream-light),
+        1px -1px 0 var(--cream-light),
+        -1px 1px 0 var(--cream-light),
+        0 4px 14px rgba(0, 0, 0, 0.55);
+}
+
+.page-header .page-subtitle {
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+}
+
 .support-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 40px;
-    margin-bottom: 80px;
+    align-items: start;
+    gap: 32px;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto 80px;
 }
+
+.support-grid .glass-panel {
+    width: 100%;
+}
+
+.contact-panel p {
+    flex-grow: 0;
+    margin-bottom: 16px;
+}
+
 @media (max-width: 900px) {
     .support-grid { grid-template-columns: 1fr; }
 }
@@ -38,6 +64,7 @@
     color: var(--text-dark);
 }
 .contact-form input[type="text"], 
+.contact-form input[type="email"],
 .contact-form select, 
 .contact-form textarea {
     padding: 12px;
