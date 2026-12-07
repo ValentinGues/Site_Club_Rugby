@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Logique du tableau de bord administrateur (authentification, scores,
+ * classements multi-sections, calendrier ICS, organigramme, actualités, photos, covoiturage et support/FAQ).
+ */
+
 document.addEventListener('DOMContentLoaded', () => {
     const loginSection = document.getElementById('login-section');
     const dashboardSection = document.getElementById('dashboard-section');
@@ -60,12 +65,20 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    /**
+     * Affiche le tableau de bord administrateur et déclenche le chargement des données.
+     * @returns {void}
+     */
     function showDashboard() {
         loginSection.style.display = 'none';
         dashboardSection.style.display = 'block';
         loadData();
     }
 
+    /**
+     * Charge `siteData` depuis `/api/data` et initialise tous les onglets d'administration.
+     * @returns {void}
+     */
     function loadData() {
         fetch('/api/data')
             .then(res => res.json())
@@ -75,6 +88,10 @@ document.addEventListener('DOMContentLoaded', () => {
             });
     }
 
+    /**
+     * Remplit l'ensemble des formulaires et listes d'administration à partir de `siteData`.
+     * @returns {void}
+     */
     function populateForm() {
         if (siteData.last_match) {
             // Remplir les scores
@@ -120,11 +137,142 @@ document.addEventListener('DOMContentLoaded', () => {
         renderCalendarAdmin();
         updateCalendarMissingBadge();
 
+        // Remplir Organigramme
+        renderOrganigrammeAdmin();
+
         // Remplir Support & FAQ
         renderSupportAdmin();
         renderFaqAdmin();
     }
 
+    /**
+     * Initialise `siteData.organigramme` avec les valeurs par défaut si absent ou vide.
+     * @returns {void}
+     */
+    function ensureOrganigrammeInitialized() {
+        if (!Array.isArray(siteData.organigramme) || siteData.organigramme.length === 0) {
+            siteData.organigramme = getOrganigrammeList(siteData);
+        }
+    }
+
+    /**
+     * Synchronise les champs DOM de l'organigramme vers `siteData.organigramme`.
+     * @returns {void}
+     */
+    function syncOrganigrammeInputs() {
+        ensureOrganigrammeInitialized();
+        document.querySelectorAll('.org-admin-row').forEach((row) => {
+            const idx = parseInt(row.dataset.idx, 10);
+            if (Number.isNaN(idx) || !siteData.organigramme[idx]) return;
+            const poleSel = row.querySelector('.org-pole-select');
+            const nameInp = row.querySelector('.org-name-input');
+            const roleInp = row.querySelector('.org-role-input');
+            if (poleSel) siteData.organigramme[idx].pole = poleSel.value;
+            if (nameInp) siteData.organigramme[idx].name = nameInp.value;
+            if (roleInp) siteData.organigramme[idx].role = roleInp.value;
+        });
+    }
+
+    function createOrgAdminField(labelText, controlEl) {
+        const field = document.createElement('div');
+        field.className = 'org-admin-field';
+        const label = document.createElement('label');
+        label.textContent = labelText;
+        field.appendChild(label);
+        field.appendChild(controlEl);
+        return field;
+    }
+
+    /**
+     * Affiche la liste éditable des membres de l'organigramme dans l'onglet dédié.
+     * @returns {void}
+     */
+    function renderOrganigrammeAdmin() {
+        const container = document.getElementById('admin-organigramme-list');
+        if (!container) return;
+        ensureOrganigrammeInitialized();
+        container.innerHTML = '';
+
+        siteData.organigramme.forEach((member, idx) => {
+            const row = document.createElement('div');
+            row.className = 'org-admin-row';
+            row.dataset.idx = String(idx);
+
+            const poleSelect = document.createElement('select');
+            poleSelect.className = 'org-pole-select';
+            ORGANIGRAMME_POLES.forEach((p) => {
+                const opt = document.createElement('option');
+                opt.value = p.id;
+                opt.textContent = p.title;
+                poleSelect.appendChild(opt);
+            });
+            poleSelect.value = ORGANIGRAMME_POLES.some((p) => p.id === member.pole)
+                ? member.pole
+                : 'administration';
+            poleSelect.addEventListener('change', () => {
+                member.pole = poleSelect.value;
+            });
+
+            const nameInput = document.createElement('input');
+            nameInput.type = 'text';
+            nameInput.className = 'org-name-input';
+            nameInput.placeholder = 'Ex: Jean Dupont';
+            nameInput.value = member.name || '';
+            nameInput.addEventListener('input', () => {
+                member.name = nameInput.value;
+            });
+
+            const roleInput = document.createElement('input');
+            roleInput.type = 'text';
+            roleInput.className = 'org-role-input';
+            roleInput.placeholder = 'Ex: Président(e)';
+            roleInput.value = member.role || '';
+            roleInput.addEventListener('input', () => {
+                member.role = roleInput.value;
+            });
+
+            const actionsDiv = document.createElement('div');
+            actionsDiv.className = 'org-admin-actions';
+            const btnDel = document.createElement('button');
+            btnDel.type = 'button';
+            btnDel.className = 'btn-rank-delete';
+            btnDel.textContent = 'Supprimer';
+            btnDel.addEventListener('click', () => window.removeOrgMember(idx));
+            actionsDiv.appendChild(btnDel);
+
+            row.appendChild(createOrgAdminField('Pôle', poleSelect));
+            row.appendChild(createOrgAdminField('Nom & Prénom', nameInput));
+            row.appendChild(createOrgAdminField('Rôle / Fonction', roleInput));
+            row.appendChild(actionsDiv);
+            container.appendChild(row);
+        });
+    }
+
+    window.removeOrgMember = function(index) {
+        syncOrganigrammeInputs();
+        if (index < 0 || index >= siteData.organigramme.length) return;
+        siteData.organigramme.splice(index, 1);
+        renderOrganigrammeAdmin();
+    };
+
+    const btnAddOrgMember = document.getElementById('btn-add-org-member');
+    if (btnAddOrgMember) {
+        btnAddOrgMember.addEventListener('click', () => {
+            syncOrganigrammeInputs();
+            ensureOrganigrammeInitialized();
+            siteData.organigramme.push({
+                pole: 'administration',
+                name: '',
+                role: ''
+            });
+            renderOrganigrammeAdmin();
+        });
+    }
+
+    /**
+     * Met à jour le badge rouge indiquant le nombre de matchs passés sans score.
+     * @returns {void}
+     */
     function updateCalendarMissingBadge() {
         const badge = document.getElementById('calendar-missing-badge');
         if (!badge) return;
@@ -138,6 +286,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    /**
+     * Retourne la liste ordonnée des sections disponibles pour les sélecteurs Calendrier et Classement.
+     * @returns {Array<{id: string, name: string}>}
+     */
     function getCalendarSectionsList() {
         const baseSections = Array.isArray(siteData.sections) && siteData.sections.length > 0
             ? siteData.sections.map(sec => ({
@@ -191,6 +343,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    /**
+     * Alimente les sélecteurs d'affichage et de cible d'import ICS.
+     * @returns {void}
+     */
     function populateCalendarSections() {
         const displaySelect = document.getElementById('calendar-section-select');
         const importSelect = document.getElementById('ics-import-target');
@@ -200,6 +356,10 @@ document.addEventListener('DOMContentLoaded', () => {
         fillSectionSelect(importSelect, sections, { includeAuto: true, defaultValue: 'auto' });
     }
 
+    /**
+     * Initialise `siteData.rankings` en conservant la rétrocompatibilité avec `siteData.ranking`.
+     * @returns {void}
+     */
     function ensureRankingsInitialized() {
         if (!siteData.rankings || typeof siteData.rankings !== 'object' || Array.isArray(siteData.rankings)) {
             siteData.rankings = {};
@@ -217,6 +377,10 @@ document.addEventListener('DOMContentLoaded', () => {
         return siteData.rankings[currentRankingSection];
     }
 
+    /**
+     * Alimente le sélecteur de catégorie dans l'onglet Classement.
+     * @returns {void}
+     */
     function populateRankingSections() {
         const selectEl = document.getElementById('ranking-section-select');
         const sections = getCalendarSectionsList();
@@ -226,9 +390,25 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function updateMatchStatusVisual(row, badgeEl, match, now) {
+    /**
+     * Met à jour l'état visuel (rouge si score manquant, neutre pour EDR) d'une carte match.
+     * @param {HTMLElement} row
+     * @param {HTMLElement} badgeEl
+     * @param {object} match
+     * @param {Date} now
+     * @param {string} sectionId
+     * @returns {void}
+     */
+    function updateMatchStatusVisual(row, badgeEl, match, now, sectionId) {
+        if (sectionId === 'ecole-de-rugby') {
+            row.classList.remove('match-missing-score');
+            badgeEl.className = 'calendar-match-badge badge-edr-plateau';
+            badgeEl.textContent = 'Plateau EDR (sans score)';
+            return;
+        }
+
         const isPast = isMatchPast(match, now);
-        const isMissing = isMatchMissingScore(match, now);
+        const isMissing = isMatchMissingScore(match, now, sectionId);
 
         row.classList.toggle('match-missing-score', isMissing);
         if (isMissing) {
@@ -283,6 +463,10 @@ document.addEventListener('DOMContentLoaded', () => {
         return input;
     }
 
+    /**
+     * Affiche la liste des matchs importés pour la section sélectionnée avec édition directe.
+     * @returns {void}
+     */
     function renderCalendarAdmin() {
         const container = document.getElementById('admin-calendar-list');
         const select = document.getElementById('calendar-section-select');
@@ -301,7 +485,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const now = new Date();
-        matches.forEach((match) => {
+        matches.forEach((match, matchIndex) => {
             const row = document.createElement('div');
             row.className = 'calendar-match-item';
 
@@ -365,39 +549,102 @@ document.addEventListener('DOMContentLoaded', () => {
                 infoDiv.appendChild(locDiv);
             }
 
-            const scoresDiv = document.createElement('div');
-            scoresDiv.className = 'calendar-score-inputs';
+            const actionsContainer = document.createElement('div');
+            actionsContainer.className = 'calendar-match-actions';
 
-            const refreshRow = () => {
-                updateMatchStatusVisual(row, badgeEl, match, new Date());
-                updateCalendarMissingBadge();
-            };
+            if (sectionId !== 'ecole-de-rugby') {
+                const scoresDiv = document.createElement('div');
+                scoresDiv.className = 'calendar-score-inputs';
 
-            const homeInput = createCalendarScoreInput(
-                match,
-                'score_home',
-                `Score domicile (${match.team_home || 'Domicile'})`,
-                refreshRow
-            );
-            const sepSpan = document.createElement('span');
-            sepSpan.className = 'calendar-score-sep';
-            sepSpan.textContent = '-';
-            const awayInput = createCalendarScoreInput(
-                match,
-                'score_away',
-                `Score extérieur (${match.team_away || 'Extérieur'})`,
-                refreshRow
-            );
+                const refreshRow = () => {
+                    updateMatchStatusVisual(row, badgeEl, match, new Date(), sectionId);
+                    updateCalendarMissingBadge();
+                };
 
-            scoresDiv.appendChild(homeInput);
-            scoresDiv.appendChild(sepSpan);
-            scoresDiv.appendChild(awayInput);
+                const homeInput = createCalendarScoreInput(
+                    match,
+                    'score_home',
+                    `Score domicile (${match.team_home || 'Domicile'})`,
+                    refreshRow
+                );
+                const sepSpan = document.createElement('span');
+                sepSpan.className = 'calendar-score-sep';
+                sepSpan.textContent = '-';
+                const awayInput = createCalendarScoreInput(
+                    match,
+                    'score_away',
+                    `Score extérieur (${match.team_away || 'Extérieur'})`,
+                    refreshRow
+                );
+
+                scoresDiv.appendChild(homeInput);
+                scoresDiv.appendChild(sepSpan);
+                scoresDiv.appendChild(awayInput);
+                actionsContainer.appendChild(scoresDiv);
+            }
+
+            const btnDeleteMatch = document.createElement('button');
+            btnDeleteMatch.type = 'button';
+            btnDeleteMatch.className = 'btn-rank-delete';
+            btnDeleteMatch.textContent = 'Supprimer';
+            btnDeleteMatch.addEventListener('click', () => removeCalendarMatch(sectionId, matchIndex));
+            actionsContainer.appendChild(btnDeleteMatch);
 
             row.appendChild(infoDiv);
-            row.appendChild(scoresDiv);
+            row.appendChild(actionsContainer);
 
-            updateMatchStatusVisual(row, badgeEl, match, now);
+            updateMatchStatusVisual(row, badgeEl, match, now, sectionId);
             container.appendChild(row);
+        });
+    }
+
+    /**
+     * Supprime un match du calendrier local d'une section et met à jour l'interface.
+     * @param {string} sectionId
+     * @param {number} index
+     * @returns {void}
+     */
+    function removeCalendarMatch(sectionId, index) {
+        if (!siteData.match_calendars || !Array.isArray(siteData.match_calendars[sectionId])) return;
+        if (index < 0 || index >= siteData.match_calendars[sectionId].length) return;
+        siteData.match_calendars[sectionId].splice(index, 1);
+        renderCalendarAdmin();
+        updateCalendarMissingBadge();
+        const statusEl = document.getElementById('ics-import-status');
+        if (statusEl) {
+            statusEl.textContent = 'Match supprimé localement. Cliquez sur « Sauvegarder toutes les modifications » pour enregistrer.';
+            statusEl.style.color = 'var(--dark-burgundy)';
+        }
+    }
+    window.removeCalendarMatch = removeCalendarMatch;
+
+    const btnClearCalendarSection = document.getElementById('btn-clear-calendar-section');
+    if (btnClearCalendarSection) {
+        btnClearCalendarSection.addEventListener('click', () => {
+            const select = document.getElementById('calendar-section-select');
+            const sectionId = select ? select.value : '';
+            if (!sectionId) return;
+            const currentMatches =
+                siteData.match_calendars && Array.isArray(siteData.match_calendars[sectionId])
+                    ? siteData.match_calendars[sectionId]
+                    : [];
+            if (currentMatches.length === 0) {
+                alert('Aucun match à supprimer pour cette section.');
+                return;
+            }
+            const sectionLabel = select.options[select.selectedIndex] ? select.options[select.selectedIndex].textContent : sectionId;
+            if (!confirm(`Confirmer la suppression de tous les matchs (${currentMatches.length}) de la section « ${sectionLabel} » ?`)) {
+                return;
+            }
+            if (!siteData.match_calendars) siteData.match_calendars = {};
+            siteData.match_calendars[sectionId] = [];
+            renderCalendarAdmin();
+            updateCalendarMissingBadge();
+            const statusEl = document.getElementById('ics-import-status');
+            if (statusEl) {
+                statusEl.textContent = `Section « ${sectionLabel} » vidée localement. Cliquez sur « Sauvegarder toutes les modifications » pour enregistrer.`;
+                statusEl.style.color = 'var(--dark-burgundy)';
+            }
         });
     }
 
@@ -408,6 +655,12 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    /**
+     * Formate le message récapitulatif après un import ICS selon les catégories mises à jour.
+     * @param {object} resData
+     * @param {string} targetSection
+     * @returns {string}
+     */
     function formatImportSummaryMessage(resData, targetSection) {
         const sectionsList = getCalendarSectionsList();
         const labelFor = (id) => {
@@ -513,6 +766,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    /**
+     * Affiche la liste des actualités administrables.
+     * @returns {void}
+     */
     function renderNewsAdmin() {
         const newsList = document.getElementById('admin-news-list');
         newsList.innerHTML = '';
@@ -528,6 +785,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    /**
+     * Affiche la liste des albums photos administrables.
+     * @returns {void}
+     */
     function renderPhotosAdmin() {
         const photoList = document.getElementById('admin-photos-list');
         photoList.innerHTML = '';
@@ -541,6 +802,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    /**
+     * Affiche les annonces de covoiturage et leurs réservations pour modération.
+     * @returns {void}
+     */
     function renderCarpoolsAdmin() {
         const carpoolList = document.getElementById('admin-carpool-list');
         if(!carpoolList) return;
@@ -581,6 +846,10 @@ document.addEventListener('DOMContentLoaded', () => {
         renderCarpoolsAdmin();
     };
 
+    /**
+     * Synchronise les valeurs saisies dans le tableau de classement vers `siteData.rankings`.
+     * @returns {void}
+     */
     function syncRankingInputs() {
         const list = getActiveRankingList();
         document.querySelectorAll('.r-name').forEach(inp => {
@@ -613,6 +882,10 @@ document.addEventListener('DOMContentLoaded', () => {
         return input;
     }
 
+    /**
+     * Affiche le tableau de classement éditable de la catégorie active.
+     * @returns {void}
+     */
     function renderRankingAdmin() {
         const tbody = document.getElementById('admin-ranking-body');
         if (!tbody) return;
@@ -792,6 +1065,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    /**
+     * Affiche les messages reçus depuis la page Support.
+     * @returns {void}
+     */
     function renderSupportAdmin() {
         const supportList = document.getElementById('admin-support-list');
         if(!supportList) return;
@@ -819,6 +1096,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    /**
+     * Affiche les questions/réponses de la FAQ publique.
+     * @returns {void}
+     */
     function renderFaqAdmin() {
         const faqList = document.getElementById('admin-faq-list');
         if(!faqList) return;
@@ -927,6 +1208,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    /**
+     * Téléverse une image d'actualité vers `/api/upload` et met à jour l'aperçu.
+     * @param {File} file
+     * @returns {void}
+     */
     function handleImageUpload(file) {
         dropzoneText.textContent = 'Upload en cours...';
         const formData = new FormData();
@@ -991,10 +1277,11 @@ document.addEventListener('DOMContentLoaded', () => {
         siteData.next_match.team_away = document.getElementById('next-team-away').value;
         siteData.next_match.program_link = document.getElementById('next-program-link').value;
 
-        // Collecter classement
+        // Collecter classement et organigramme
         syncRankingInputs();
         ensureRankingsInitialized();
         siteData.ranking = Array.isArray(siteData.rankings.seniors) ? siteData.rankings.seniors : [];
+        syncOrganigrammeInputs();
 
         // Envoyer au serveur
         const msg = document.getElementById('save-msg');

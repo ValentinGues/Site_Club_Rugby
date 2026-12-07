@@ -1,6 +1,6 @@
 /**
- * Utilitaires partagés pour la gestion des calendriers ICS et le calcul
- * du dernier match / prochain match par section.
+ * @fileoverview Utilitaires partagés pour la gestion des calendriers ICS,
+ * la résolution des matchs par section et la correspondance des logos d'équipes.
  */
 (function (root) {
     /**
@@ -45,11 +45,14 @@
 
     /**
      * Détermine si un match passé n'a pas encore ses deux scores saisis.
+     * Les plateaux École de Rugby ('ecole-de-rugby') n'ont jamais de score.
      * @param {object|null|undefined} match
      * @param {Date|number|string} [now]
+     * @param {string} [sectionId]
      * @returns {boolean}
      */
-    function isMatchMissingScore(match, now) {
+    function isMatchMissingScore(match, now, sectionId) {
+        if (sectionId === 'ecole-de-rugby') return false;
         if (!isMatchPast(match, now)) return false;
         return (
             match.score_home === null ||
@@ -62,7 +65,8 @@
     }
 
     /**
-     * Compte le nombre total de matchs passés sans score sur toutes les sections.
+     * Compte le nombre total de matchs passés sans score sur toutes les sections
+     * (en excluant l'École de Rugby).
      * @param {object|null|undefined} siteData
      * @param {Date|number|string} [now]
      * @returns {number}
@@ -73,10 +77,11 @@
         const refNow = now !== undefined ? now : new Date();
         let count = 0;
         Object.keys(calendars).forEach((sectionId) => {
+            if (sectionId === 'ecole-de-rugby') return;
             const list = calendars[sectionId];
             if (!Array.isArray(list)) return;
             list.forEach((m) => {
-                if (isMatchMissingScore(m, refNow)) {
+                if (isMatchMissingScore(m, refNow, sectionId)) {
                     count += 1;
                 }
             });

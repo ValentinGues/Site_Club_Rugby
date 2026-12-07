@@ -1,3 +1,6 @@
+/* === Feuille de style principale & Design System — BEC Rugby === */
+
+/* Variables globales & Typographie */
 :root {
     --primary-burgundy: #b2101b;
     --dark-burgundy: #4a191a;
@@ -40,15 +43,16 @@ body {
     left: 50%;
     transform: translateX(-50%);
     width: max-content;
+    max-width: 96vw;
     background-color: var(--primary-burgundy);
     border: 3px solid var(--cream);
     border-top: none;
     border-radius: 0 0 30px 30px;
     display: flex;
     justify-content: space-between;
-    gap: 25px;
+    gap: 18px;
     align-items: center;
-    padding: 5px 25px;
+    padding: 5px 20px;
     z-index: 100;
     box-sizing: border-box;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
@@ -57,8 +61,8 @@ body {
 .logo { display: flex; align-items: center; }
 .header-logo { height: 40px; border-radius: 5px; object-fit: contain; }
 
-.nav-links { display: flex; gap: 15px; align-items: center; font-family: var(--font-heading); font-size: 16px; }
-.nav-links a { color: var(--cream-light); text-decoration: none; transition: opacity 0.3s, text-decoration 0.3s; letter-spacing: 1px; }
+.nav-links { display: flex; gap: 11px; align-items: center; font-family: var(--font-heading); font-size: 14px; white-space: nowrap; }
+.nav-links a { color: var(--cream-light); text-decoration: none; transition: opacity 0.3s, text-decoration 0.3s; letter-spacing: 0.8px; }
 .nav-links a:hover { opacity: 0.7; }
 .nav-links a.active { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; font-weight: 700; color: #fff; }
 .nav-links .sep { opacity: 0.5; font-weight: 300; }
@@ -517,6 +521,25 @@ body {
 }
 .close-modal:hover {
     color: var(--primary-burgundy);
+}
+
+@media (max-width: 1100px) {
+    .main-header {
+        width: 96vw;
+        gap: 12px;
+        padding: 6px 14px;
+        border-radius: 0 0 20px 20px;
+    }
+    .nav-links {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px 8px;
+        font-size: 13px;
+        white-space: normal;
+    }
+    .nav-links .sep {
+        display: none;
+    }
 }
 
 @media (max-width: 768px) {

@@ -1,4 +1,6 @@
-// Logique JavaScript dédiée à la page d'accueil (index.html)
+/**
+ * @fileoverview Logique JavaScript dédiée à la page d'accueil (widget match/score, flux VEO HLS, sections et actualités).
+ */
 
 document.addEventListener('DOMContentLoaded', () => {
     const ALLOWED_SECTION_IDS = ['seniors', 'm19', 'm16', 'ecole-de-rugby'];
@@ -19,7 +21,10 @@ document.addEventListener('DOMContentLoaded', () => {
     let hlsInstance = null;
     let retryTimer = null;
 
-    // Fonction de récupération des données avec fallback vers site_data.json
+    /**
+     * Récupère les données du club depuis `/api/data` avec fallback vers `site_data.json`.
+     * @returns {Promise<object>}
+     */
     async function fetchClubData() {
         try {
             const response = await fetch('/api/data');
@@ -36,10 +41,20 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    /**
+     * Nettoie le nom d'une équipe pour l'affichage sur une ligne.
+     * @param {string} name
+     * @returns {string}
+     */
     function formatTeamName(name) {
         return name ? String(name).trim() : '';
     }
 
+    /**
+     * Filtre et ordonne les sections officielles du club selon `ALLOWED_SECTION_IDS`.
+     * @param {Array<object>} sections
+     * @returns {Array<object>}
+     */
     function getOrderedOfficialSections(sections) {
         if (!Array.isArray(sections)) return [];
         return ALLOWED_SECTION_IDS
@@ -47,7 +62,10 @@ document.addEventListener('DOMContentLoaded', () => {
             .filter(Boolean);
     }
 
-    // Gestion du Player HLS permanent avec reconnexion automatique toutes les 4 secondes
+    /**
+     * Arrête la lecture HLS en cours et nettoie les timers/ressources vidéo.
+     * @returns {void}
+     */
     function stopHlsStream() {
         if (retryTimer) {
             clearTimeout(retryTimer);
@@ -70,6 +88,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    /**
+     * Initialise la lecture du flux direct HLS VEO avec reconnexion automatique.
+     * @param {string} liveStreamUrl
+     * @returns {void}
+     */
     function startHlsStream(liveStreamUrl) {
         if (retryTimer) {
             clearTimeout(retryTimer);
@@ -139,6 +162,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    /**
+     * Met à jour le widget du héro (dernier match ou prochain match selon la bascule hebdomadaire).
+     * @param {object} data
+     * @returns {void}
+     */
     function renderMatchWidget(data) {
         if (!scoreContainer || !titleEl) return;
 
@@ -237,6 +265,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    /**
+     * Affiche les cartes cliquables des sections sportives sur la page d'accueil.
+     * @param {object} data
+     * @returns {void}
+     */
     function renderSectionsList(data) {
         if (!sectionsContainer) return;
 
@@ -263,6 +296,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    /**
+     * Affiche les 3 dernières actualités dans l'encart dédié.
+     * @param {object} data
+     * @returns {void}
+     */
     function renderNews(data) {
         if (!newsContainer) return;
 

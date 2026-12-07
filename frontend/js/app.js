@@ -1,3 +1,6 @@
+/**
+ * @fileoverview Scène 3D Three.js (ballon de rugby + particules de terre) synchronisée au scroll via GSAP.
+ */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
@@ -148,6 +151,10 @@ loader.load('Modèle3D/old_rugby_ball (1).glb', (gltf) => {
     console.error('Erreur de chargement du ballon', error);
 });
 
+/**
+ * Boucle d'animation WebGL gérant le système de particules et le rendu de la scène.
+ * @returns {void}
+ */
 function animate() {
     requestAnimationFrame(animate);
     
@@ -194,6 +201,10 @@ function animate() {
 animate();
 
 // Fonction Responsive (Mobile First)
+/**
+ * Adapte le positionnement du ballon 3D selon la largeur d'écran.
+ * @returns {void}
+ */
 function updateResponsiveLayout() {
     if (window.innerWidth < 768) {
         ballGroup.position.set(0, -3, 0); 

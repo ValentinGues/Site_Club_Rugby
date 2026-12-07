@@ -1,4 +1,8 @@
 /**
+ * @fileoverview Utilitaires de requêtes HTTP sécurisées (détection des erreurs serveur/HTML et parsing JSON).
+ */
+
+/**
  * Extrait un message d'erreur lisible depuis une réponse HTTP (JSON, HTML ou texte brut).
  * @param {Response} res
  * @param {string} text

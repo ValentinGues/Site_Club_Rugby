@@ -1,5 +1,6 @@
-/* Styles spécifiques à la page Vie du Club */
+/* === Styles de la page Vie du Club — BEC Rugby === */
 
+/* Conteneurs et mise en page générale */
 .club-section {
     margin-bottom: 80px;
 }
@@ -206,6 +207,7 @@
     margin-bottom: 20px;
 }
 
+/* Responsive */
 @media (max-width: 900px) {
     .carpool-offer,
     .carpool-request {

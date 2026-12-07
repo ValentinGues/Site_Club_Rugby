@@ -1,3 +1,6 @@
+/* === Styles du tableau de bord Administrateur — BEC Rugby === */
+
+/* Conteneur de connexion et panneau principal */
 .admin-wrapper {
     position: relative;
     z-index: 10;
@@ -51,6 +54,7 @@
     margin-bottom: 20px;
 }
 
+/* Navigation par onglets */
 .admin-tabs {
     display: flex;
     flex-wrap: wrap;
@@ -108,6 +112,7 @@
     display: block;
 }
 
+/* Formulaires & Tableaux de classement */
 .form-group {
     display: flex;
     flex-direction: column;
@@ -345,6 +350,18 @@
     color: #fff;
 }
 
+.badge-edr-plateau {
+    background-color: #5c6b73;
+    color: #fff;
+}
+
+.calendar-match-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
 .calendar-score-inputs {
     display: flex;
     align-items: center;
@@ -364,4 +381,45 @@
 .calendar-score-sep {
     font-weight: 700;
     color: var(--text-dark);
+}
+
+/* Onglet Organigramme */
+.org-admin-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: flex-end;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    background: #fff;
+    border: 1px solid #d5d5d5;
+    border-radius: 8px;
+}
+
+.org-admin-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1 1 200px;
+}
+
+.org-admin-field label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--dark-burgundy);
+}
+
+.org-admin-field select,
+.org-admin-field input {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 14px;
+    background: #fff;
+}
+
+.org-admin-actions {
+    display: flex;
+    align-items: center;
 }

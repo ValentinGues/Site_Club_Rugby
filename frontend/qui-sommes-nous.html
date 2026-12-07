@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qui sommes-nous ? &amp; Organigramme - BEC Rugby</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Inter:wght@400;600&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="css/style.css?v=21">
+    <link rel="stylesheet" href="css/championnat.css?v=7">
+    <link rel="stylesheet" href="css/club-pages.css?v=2">
+</head>
+
+<body>
+    <div id="bg-container"></div>
+    <canvas id="canvas3d"></canvas>
+
+    <header class="main-header">
+        <div class="logo">
+            <a href="index.html"><img src="Logo/Logo_Principale.jpeg" alt="Logo BEC Rugby" class="header-logo"></a>
+        </div>
+        <nav class="nav-links">
+            <a href="index.html">ACCUEIL</a> <span class="sep">|</span>
+            <a href="championnat.html">COMPETITION</a> <span class="sep">|</span>
+            <a href="vie-du-club.html">VIE DU CLUB</a> <span class="sep">|</span>
+            <a href="qui-sommes-nous.html" class="active">QUI SOMMES-NOUS ?</a> <span class="sep">|</span>
+            <a href="anciens-du-bec.html">ANCIENS DU BEC</a> <span class="sep">|</span>
+            <a href="https://app.grinta.eu/bec-rugby/adult/official" target="_blank"
+                rel="noopener noreferrer">BOUTIQUE</a> <span class="sep">|</span>
+            <a href="support.html">SUPPORT</a>
+        </nav>
+        <div class="header-cta">
+            <a href="https://www.helloasso.com/associations/bec-rugby" class="btn-join">REJOINDRE</a>
+            <span class="hello-asso">HelloAsso</span>
+        </div>
+    </header>
+
+    <main class="page-container">
+        <div class="page-header">
+            <h1 class="page-title">QUI SOMMES-NOUS ?</h1>
+            <p class="page-subtitle">Bordeaux Étudiants Club Rugby — Depuis 1897, un club universitaire, formateur et
+                convivial.</p>
+        </div>
+
+        <section class="club-page-section">
+            <div class="glass-panel club-intro-panel">
+                <h2 class="club-section-heading">NOTRE HISTOIRE &amp; NOTRE IDENTITÉ</h2>
+                <p class="club-lead-text">
+                    Fondé en <strong>1897</strong>, le Bordeaux Étudiants Club (BEC) est l'un des clubs historiques du
+                    rugby bordelais et universitaire. Fidèle à son esprit d'ouverture, de solidarité et de jeu de
+                    mouvement, le BEC réunit joueurs, joueuses, éducateurs, étudiants, familles et anciens autour d'une
+                    même passion en rouge et blanc.
+                </p>
+                <p class="club-lead-text">
+                    Implanté au <strong>Stade André Lasserre à Pessac</strong> (Avenue du Docteur Albert Schweitzer,
+                    33600 Pessac), le club forme les jeunes dès 4 ans à l'École de Rugby et accompagne chaque catégorie
+                    jusqu'au groupe Séniors engagé en Régionale 1.
+                </p>
+
+                <div class="club-highlights-grid">
+                    <div class="club-highlight-card">
+                        <h3>130 Ans d'Histoire</h3>
+                        <p>Une tradition universitaire née en 1897, transmise de génération en génération sur les
+                            terrains de la métropole bordelaise.</p>
+                    </div>
+                    <div class="club-highlight-card">
+                        <h3>Formation &amp; Parcours</h3>
+                        <p>Un suivi complet de l'École de Rugby (dès 4 ans) jusqu'aux Cadets M16, Juniors M19 et Séniors
+                            (Équipe Première et Réserve).</p>
+                    </div>
+                    <div class="club-highlight-card">
+                        <h3>Ancrage à Pessac</h3>
+                        <p>Des entraînements hebdomadaires et un Club House chaleureux au Stade André Lasserre pour
+                            vivre le rugby sur et en dehors du terrain.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="club-page-section">
+            <div class="glass-panel club-intro-panel">
+                <h2 class="club-section-heading">ORGANIGRAMME DU CLUB</h2>
+                <p class="club-lead-text">
+                    L'organisation du BEC Rugby s'appuie sur des dirigeants bénévoles, des responsables sportifs et des
+                    éducateurs diplômés engagés au quotidien.
+                </p>
+
+                <div id="organigramme-container" class="org-grid"></div>
+
+                <div class="club-cta-row">
+                    <a href="championnat.html" class="btn-secondary">Découvrir nos équipes</a>
+                    <a href="support.html" class="btn-secondary">Contacter le bureau</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/ScrollTrigger.min.js"></script>
+    <script type="module" src="js/app.js?v=3"></script>
+    <script src="js/api-utils.js?v=1"></script>
+    <script src="js/organigramme-utils.js?v=1"></script>
+    <script src="js/qui-sommes-nous.js?v=1"></script>
+</body>
+
+</html>

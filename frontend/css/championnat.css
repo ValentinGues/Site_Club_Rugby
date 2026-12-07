@@ -1,5 +1,6 @@
-/* Styles spécifiques à la page Suivi du Championnat */
+/* === Styles de la page Suivi du Championnat — BEC Rugby === */
 
+/* Conteneur et en-tête de page */
 .page-container {
     padding-top: 130px;
     padding-bottom: 50px;
@@ -237,6 +238,44 @@
     letter-spacing: 0.5px;
 }
 
+.plateau-rules-list {
+    list-style: none;
+    padding: 0;
+    margin: 10px 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.plateau-rules-list li {
+    position: relative;
+    padding: 8px 12px 8px 24px;
+    font-size: 14px;
+    line-height: 1.5;
+    background: rgba(255, 255, 255, 0.72);
+    border-radius: 6px;
+    border-left: 3px solid var(--primary-burgundy);
+}
+
+.plateau-rules-list li::before {
+    content: "•";
+    position: absolute;
+    left: 10px;
+    top: 8px;
+    color: var(--primary-burgundy);
+    font-weight: 700;
+}
+
+.plateau-rules-list li.plateau-rule-winter {
+    background: rgba(178, 16, 27, 0.08);
+    border-left: 4px solid var(--primary-burgundy);
+}
+
+.plateau-rule-alert {
+    color: var(--primary-burgundy);
+    text-transform: uppercase;
+}
+
 /* Calendrier */
 .match-list {
     display: flex;
@@ -286,8 +325,14 @@
     align-items: center;
     gap: 8px;
     min-width: 0;
-    font-size: 16px;
-    white-space: nowrap;
+    max-width: 100%;
+    font-size: 15px;
+    line-height: 1.25;
+    white-space: normal;
+}
+
+.match-team-item .club-logo-sm {
+    flex-shrink: 0;
 }
 
 .match-team-item:first-child {

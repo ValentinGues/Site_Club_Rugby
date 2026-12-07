@@ -1,3 +1,5 @@
+"""Serveur Flask principal pour le site du BEC Rugby (API, pages statiques, médias)."""
+
 import sys
 import json
 import os
@@ -16,26 +18,45 @@ try:
 except ImportError:
     pass
 
-app = Flask(__name__, static_folder='.', static_url_path='')
+# Configuration Flask : fichiers statiques frontend servis depuis frontend/
+app = Flask(__name__, static_folder='frontend', static_url_path='')
 app.secret_key = os.environ.get('FLASK_SECRET_KEY', 'dev_fallback_secret_key')
 
-ADMIN_FILE = 'admins.json'
-DATA_FILE = 'site_data.json'
+ADMIN_FILE = os.path.join('data', 'admins.json')
+DATA_FILE = os.path.join('data', 'site_data.json')
 UPLOAD_FOLDER = 'uploads'
 
 if not os.path.exists(UPLOAD_FOLDER):
     os.makedirs(UPLOAD_FOLDER)
 
 def log_error(msg):
+    """Écrit un message d'erreur horodaté/préfixé sur la sortie d'erreur standard."""
     sys.stderr.write(f"[ERROR] {msg}\n")
     sys.stderr.flush()
 
 @app.route('/')
 def index():
-    return send_from_directory('.', 'index.html')
+    """Sert la page d'accueil depuis le dossier statique frontend."""
+    return send_from_directory(app.static_folder, 'index.html')
+
+@app.route('/Logo/<path:filename>')
+def serve_logo(filename):
+    """Sert les logos des clubs stockés dans le dossier Logo/."""
+    return send_from_directory('Logo', filename)
+
+@app.route('/uploads/<path:filename>')
+def serve_upload(filename):
+    """Sert les fichiers téléversés depuis le dossier uploads/."""
+    return send_from_directory(UPLOAD_FOLDER, filename)
+
+@app.route('/Modèle3D/<path:filename>')
+def serve_model3d(filename):
+    """Sert les modèles 3D et ressources associées depuis le dossier Modèle3D/."""
+    return send_from_directory('Modèle3D', filename)
 
 @app.route('/api/login', methods=['POST'])
 def login():
+    """Authentifie un administrateur à partir de data/admins.json."""
     try:
         data = request.json
         email = data.get('email')
@@ -60,6 +81,7 @@ def login():
 
 @app.route('/api/logout', methods=['POST'])
 def logout():
+    """Déconnecte la session administrateur courante."""
     try:
         session.pop('admin_logged_in', None)
         return jsonify({"success": True})
@@ -69,6 +91,7 @@ def logout():
 
 @app.route('/api/check_auth', methods=['GET'])
 def check_auth():
+    """Retourne l'état d'authentification administrateur de la session."""
     try:
         return jsonify({"is_admin": session.get('admin_logged_in', False)})
     except Exception as e:
@@ -77,6 +100,7 @@ def check_auth():
 
 @app.route('/api/data', methods=['GET'])
 def get_data():
+    """Retourne l'ensemble des données du site stockées dans data/site_data.json."""
     try:
         if not os.path.exists(DATA_FILE):
             return jsonify({})
@@ -88,6 +112,7 @@ def get_data():
 
 @app.route('/api/live_config', methods=['GET'])
 def get_live_config():
+    """Retourne la configuration du flux live (HLS et RTMP)."""
     try:
         default_hls = "http://localhost:8888/live/bec/index.m3u8"
         live_stream_url = default_hls
@@ -106,6 +131,7 @@ def get_live_config():
 
 @app.route('/api/carpool', methods=['POST'])
 def save_carpool():
+    """Enregistre une nouvelle annonce de covoiturage dans data/site_data.json."""
     try:
         carpool_data = request.json
         if not os.path.exists(DATA_FILE):
@@ -134,6 +160,7 @@ def save_carpool():
 
 @app.route('/api/carpool/reserve/<string:carpool_id>', methods=['POST'])
 def reserve_carpool(carpool_id):
+    """Enregistre une réservation sur un covoiturage et déclenche les notifications email."""
     try:
         req_data = request.json
         if not os.path.exists(DATA_FILE):
@@ -209,6 +236,7 @@ def reserve_carpool(carpool_id):
 
 @app.route('/api/support', methods=['POST'])
 def save_support_message():
+    """Enregistre un message de support/FAQ et envoie une notification par email."""
     try:
         req_data = request.json or {}
         name = (req_data.get('name') or '').strip()
@@ -266,6 +294,7 @@ def _normalize_ranking_list(ranking_list):
 
 @app.route('/api/data', methods=['POST'])
 def save_data():
+    """Met à jour data/site_data.json (route réservée à l'administrateur) et synchronise les classements."""
     if not session.get('admin_logged_in'):
         return jsonify({"error": "Unauthorized"}), 401
     
@@ -312,6 +341,7 @@ def save_data():
         return jsonify({"error": "Failed to save data"}), 500
 
 def create_ical(route, date_str, res_name, res_contact, raw_date=None):
+    """Génère un événement iCalendar (.ics) pour une réservation de covoiturage."""
     now = datetime.utcnow().strftime("%Y%m%dT%H%M%SZ")
     
     dtstart_str = None
@@ -373,6 +403,7 @@ def _send_smtp_message(smtp_server, smtp_port, smtp_user, smtp_pass, msg, succes
         print(success_log)
 
 def send_recap_email(to_email, route, date_str, res_name, res_contact, raw_date=None):
+    """Envoie un email récapitulatif avec pièce jointe .ics au conducteur."""
     try:
         config = _get_smtp_config("email")
         if config is None:
@@ -401,6 +432,7 @@ def send_recap_email(to_email, route, date_str, res_name, res_contact, raw_date=
         log_error(f"Erreur envoi email: {e}")
 
 def send_passenger_email(to_email, route, date_str, driver_name, driver_contact, raw_date=None):
+    """Envoie un email de confirmation avec pièce jointe .ics au passager."""
     try:
         config = _get_smtp_config("email passager")
         if config is None:
@@ -470,6 +502,7 @@ def send_support_email(name, subject, message, public_post=False, sender_email="
 
 @app.route('/api/upload', methods=['POST'])
 def upload_file():
+    """Téléverse un fichier média dans uploads/ (route réservée à l'administrateur)."""
     try:
         if not session.get('admin_logged_in'):
             return jsonify({"error": "Unauthorized"}), 401
@@ -807,6 +840,7 @@ def merge_calendar_matches_auto(match_calendars, parsed_matches):
 
 @app.route('/api/calendar/import_ics', methods=['POST'])
 def import_calendar_ics():
+    """Importe un fichier .ics et fusionne les matchs dans data/site_data.json."""
     if not session.get('admin_logged_in'):
         return jsonify({"error": "Unauthorized"}), 401
 

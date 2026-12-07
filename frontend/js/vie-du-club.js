@@ -1,4 +1,6 @@
-// Logique JavaScript dédiée à la page Vie du Club (vie-du-club.html)
+/**
+ * @fileoverview Logique JavaScript dédiée à la page Vie du Club (actualités, albums photos et covoiturage).
+ */
 
 document.addEventListener('DOMContentLoaded', () => {
     const newsSection = document.getElementById('news-section');
@@ -6,6 +8,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const photosCont = document.getElementById('public-photos-container');
     const carpoolCont = document.getElementById('public-carpool-container');
 
+    /**
+     * Charge les données du club depuis `/api/data` avec repli vers `site_data.json`.
+     * @returns {Promise<object>}
+     */
     async function fetchClubData() {
         try {
             const res = await fetch('/api/data');
@@ -22,6 +28,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    /**
+     * Affiche la liste des actualités publiées ou masque la section si vide.
+     * @param {object} data
+     * @returns {void}
+     */
     function renderNews(data) {
         if (!newsSection || !newsCont) return;
 
@@ -47,6 +58,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    /**
+     * Affiche les liens vers les albums photos du club.
+     * @param {object} data
+     * @returns {void}
+     */
     function renderPhotos(data) {
         if (!photosCont) return;
 
@@ -64,6 +80,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    /**
+     * Affiche les annonces de covoiturage et le bouton de réservation ou proposition.
+     * @param {object} data
+     * @returns {void}
+     */
     function renderCarpools(data) {
         if (!carpoolCont) return;
 

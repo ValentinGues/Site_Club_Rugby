@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Administration - BEC Rugby</title>
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="admin.css?v=4">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/admin.css?v=6">
 </head>
 <body>
     <div id="bg-container" style="background-image: url('Fond.jpg'); background-size: cover; filter: brightness(0.4);"></div>
@@ -37,6 +37,7 @@
                 <button class="tab-btn" data-target="tab-photos">Albums Photos</button>
                 <button class="tab-btn" data-target="tab-carpool" style="background-color: var(--secondary-gold); color: black;">Covoiturages</button>
                 <button class="tab-btn" data-target="tab-calendar" id="tab-btn-calendar">Calendrier ICS <span id="calendar-missing-badge" class="tab-badge hidden">0</span></button>
+                <button class="tab-btn" data-target="tab-organigramme">Organigramme</button>
                 <button class="tab-btn" data-target="tab-support">Support & FAQ</button>
             </div>
 
@@ -180,10 +181,20 @@
                             <label for="calendar-section-select">Afficher le calendrier de la section</label>
                             <select id="calendar-section-select"></select>
                         </div>
+                        <button type="button" id="btn-clear-calendar-section" class="btn-rank-delete">Vider cette section</button>
                     </div>
                     <div id="ics-import-status" class="ics-import-status"></div>
                 </div>
                 <div id="admin-calendar-list"></div>
+            </div>
+
+            <div class="tab-content" id="tab-organigramme">
+                <h3>Organigramme du Club</h3>
+                <p style="font-size: 14px; opacity: 0.8; margin-bottom: 15px;">Gérez les responsables et membres affichés sur la page Qui sommes-nous (regroupés par pôle).</p>
+                <div style="margin-bottom: 16px;">
+                    <button type="button" id="btn-add-org-member" class="btn-join">+ Ajouter une personne</button>
+                </div>
+                <div id="admin-organigramme-list"></div>
             </div>
 
             <div class="tab-content" id="tab-support">
@@ -213,8 +224,9 @@
         </div>
     </div>
 
-    <script src="api-utils.js?v=1"></script>
-    <script src="calendar-utils.js?v=1"></script>
-    <script src="admin.js?v=4"></script>
+    <script src="js/api-utils.js?v=1"></script>
+    <script src="js/calendar-utils.js?v=3"></script>
+    <script src="js/organigramme-utils.js?v=1"></script>
+    <script src="js/admin.js?v=6"></script>
 </body>
 </html>

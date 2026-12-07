@@ -1,4 +1,6 @@
-// Logique JavaScript dédiée à la page Suivi du Championnat (championnat.html)
+/**
+ * @fileoverview Logique JavaScript dédiée à la page Suivi du Championnat (onglets sections, classements, calendrier et effectif).
+ */
 
 document.addEventListener('DOMContentLoaded', () => {
     const ALLOWED_SECTION_IDS = ['seniors', 'm19', 'm16', 'ecole-de-rugby'];
@@ -37,7 +39,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const summaryContentEl = document.getElementById('summary-content');
     const btnCloseSummary = document.getElementById('btn-close-summary');
 
-    // Récupération des données depuis /api/data avec fallback local vers site_data.json
+    /**
+     * Récupère les données du club depuis `/api/data` avec fallback vers `site_data.json`.
+     * @returns {Promise<object>}
+     */
     async function fetchClubData() {
         try {
             const res = await fetch('/api/data');
@@ -54,6 +59,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    /**
+     * Filtre et ordonne les sections officielles selon `ALLOWED_SECTION_IDS`.
+     * @param {Array<object>} sections
+     * @returns {Array<object>}
+     */
     function getOrderedOfficialSections(sections) {
         if (!Array.isArray(sections)) return [];
         return ALLOWED_SECTION_IDS
@@ -61,6 +71,11 @@ document.addEventListener('DOMContentLoaded', () => {
             .filter(Boolean);
     }
 
+    /**
+     * Détermine la section active initiale à partir du paramètre URL `?section=`.
+     * @param {Array<object>} sections
+     * @returns {string}
+     */
     function getInitialSectionId(sections) {
         const params = new URLSearchParams(window.location.search);
         const requested = params.get('section');
@@ -74,6 +89,11 @@ document.addEventListener('DOMContentLoaded', () => {
         return 'seniors';
     }
 
+    /**
+     * Génère les boutons d'onglets des sections sportives.
+     * @param {Array<object>} sections
+     * @returns {void}
+     */
     function renderTabs(sections) {
         if (!tabsContainer || !sections) return;
         tabsContainer.innerHTML = '';
@@ -96,6 +116,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    /**
+     * Met à jour l'état visuel actif des boutons d'onglets.
+     * @returns {void}
+     */
     function updateActiveTabButtons() {
         if (!tabsContainer) return;
         const buttons = tabsContainer.querySelectorAll('.section-tab-btn');
@@ -108,11 +132,22 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    /**
+     * Construit la balise `<img>` d'un logo de club avec masquage automatique en cas d'erreur.
+     * @param {string} src
+     * @param {string} alt
+     * @returns {string}
+     */
     function buildLogoImg(src, alt) {
         if (!src) return '';
         return `<img src="${src}" alt="${alt || 'Logo'}" class="club-logo-sm" onerror="this.style.display='none'">`;
     }
 
+    /**
+     * Affiche le dernier match/plateau et le prochain match/plateau de la section active.
+     * @param {object} section
+     * @returns {void}
+     */
     function renderCalendarForSection(section) {
         const { nextMatch: nm, lastMatch: lm } = resolveSectionMatches(clubData, section.id, new Date());
 
@@ -126,17 +161,17 @@ document.addEventListener('DOMContentLoaded', () => {
             let scoreClass = 'pending';
             let scoreDisplay = 'Score en attente';
 
-            if (hasValidScores(lm)) {
+            if (section.id === 'ecole-de-rugby') {
+                scoreClass = 'draw';
+                scoreDisplay = 'PLATEAU FFR';
+            } else if (hasValidScores(lm)) {
                 const sh = Number(lm.score_home);
                 const sa = Number(lm.score_away);
                 scoreClass = 'draw';
                 if (sh > sa) scoreClass = 'win';
                 else if (sh < sa) scoreClass = 'lose';
 
-                scoreDisplay =
-                    section.id === 'ecole-de-rugby' && sh === 1 && sa === 1
-                        ? 'PLATEAU FFR'
-                        : `${lm.score_home} - ${lm.score_away}`;
+                scoreDisplay = `${lm.score_home} - ${lm.score_away}`;
             }
 
             const homeLogo = resolveTeamLogo(lm.team_home, lm.logo_home, clubData);
@@ -191,6 +226,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    /**
+     * Affiche le classement de la section (si disponible) ou les cartes d'information compétition.
+     * @param {object} section
+     * @returns {void}
+     */
     function renderRankingOrSectionInfo(section) {
         const sectionRanking =
             clubData.rankings &&
@@ -308,9 +348,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (leftPanelTitleEl) leftPanelTitleEl.textContent = 'CATÉGORIES ÉCOLE DE RUGBY';
                     sectionCompInfoEl.innerHTML = `
                         <div class="comp-info-card">
-                            <h3>École de Rugby Labellisée FFR (Dès 4 ans)</h3>
-                            <p>L'École de Rugby du BEC accueille les enfants dès 4 ans révolus autour de plateaux départementaux et régionaux organisés par le Comité de Gironde et la FFR.</p>
+                            <h3>École de Rugby Labellisée FFR 1 Étoile ★</h3>
+                            <p>Reconnue officiellement par la Fédération Française de Rugby, l'École de Rugby du BEC est labellisée 1 Étoile ★ pour la qualité de son accueil dès 4 ans, l'encadrement par des éducateurs diplômés, la sécurité des pratiquants et son projet sportif et éducatif autour des plateaux départementaux et régionaux.</p>
                             <div class="comp-badges-list">
+                                <span class="comp-badge">Label FFR ★ (1 Étoile)</span>
                                 <span class="comp-badge">Baby Rugby (dès 4 ans)</span>
                                 <span class="comp-badge">M6 / M8</span>
                                 <span class="comp-badge">M10 / M12</span>
@@ -321,12 +362,28 @@ document.addEventListener('DOMContentLoaded', () => {
                             <h3>Format des Rencontres</h3>
                             <p>Apprentissage ludique de la motricité, ateliers éducatifs les mercredis et samedis, et participation aux tournois et plateaux officiels le week-end.</p>
                         </div>
+                        <div class="comp-info-card">
+                            <h3>Règles en plateau</h3>
+                            <ul class="plateau-rules-list">
+                                <li class="plateau-rule-winter"><strong>Horaires hivernaux (01 décembre au 01 mars) :</strong> les plateaux ont obligatoirement lieu <strong>l'après-midi</strong> pour les catégories <strong>M6 à M12</strong>.</li>
+                                <li><strong>M6 :</strong> jeu à <strong>5 T+2</strong> (toucher + 2 secondes) toute l'année (<strong class="plateau-rule-alert">plaquage INTERDIT</strong>).</li>
+                                <li><strong>M8 :</strong> jeu à <strong>5 T+2</strong> (toucher + 2 secondes) d'<strong>octobre à décembre</strong>, puis jeu à <strong>5 JCO</strong> (jeu au contact) de <strong>janvier à juin</strong>. <em>Les M8 suivent toujours les M10.</em></li>
+                                <li><strong>M10 :</strong> jeu à <strong>5 JCO</strong> (jeu au contact) d'<strong>octobre à décembre</strong>, puis jeu à <strong>7 RE</strong> (rugby éducatif) de <strong>janvier à juin</strong>.</li>
+                                <li><strong>M12 :</strong> jeu à <strong>5 JCO</strong> (jeu au contact) d'<strong>octobre au 14 novembre</strong>, puis jeu à <strong>10 RE</strong> (rugby éducatif) du <strong>28 novembre à juin</strong>.</li>
+                                <li><strong>M14 :</strong> jeu à <strong>7 JCO</strong> (jeu au contact) en <strong>septembre</strong>, puis jeu à <strong>15 RE</strong> (rugby éducatif) d'<strong>octobre à juin</strong>.</li>
+                            </ul>
+                        </div>
                     `;
                 }
             }
         }
     }
 
+    /**
+     * Affiche le trombinoscope des joueurs (uniquement pour la section Séniors).
+     * @param {object} section
+     * @returns {void}
+     */
     function renderPlayersSection(section) {
         if (!trombinoscopeSection) return;
 
@@ -375,6 +432,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    /**
+     * Met à jour l'ensemble de la page pour la section actuellement sélectionnée.
+     * @returns {void}
+     */
     function renderActiveSection() {
         const officialSections = getOrderedOfficialSections(clubData.sections);
         const section = officialSections.find(s => s.id === currentSectionId) || officialSections[0];
