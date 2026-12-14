@@ -911,7 +911,10 @@ def import_calendar_ics():
 
 if __name__ == '__main__':
     try:
-        print("Démarrage du serveur Flask sur http://localhost:8000...")
-        app.run(host='0.0.0.0', port=8000, debug=True, use_reloader=False)
+        port = int(os.environ.get('PORT', 8000))
+        is_render = bool(os.environ.get('RENDER'))
+        debug_mode = not is_render and os.environ.get('FLASK_DEBUG', 'true').lower() == 'true'
+        print(f"Démarrage du serveur Flask sur http://localhost:{port} (debug={debug_mode})...")
+        app.run(host='0.0.0.0', port=port, debug=debug_mode, use_reloader=False)
     except Exception as e:
         log_error(f"Server crash: {str(e)}")
