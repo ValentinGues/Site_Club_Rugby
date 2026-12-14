@@ -25,7 +25,7 @@ body {
     position: fixed;
     top: 0; left: 0; width: 100vw; height: 100vh;
     z-index: -2;
-    background: url('Modèle3D/Gemini_Generated_Image_ka58rqka58rqka58 (1).jpeg') no-repeat center center;
+    background: url('/Modèle3D/Gemini_Generated_Image_ka58rqka58rqka58 (1).jpeg') no-repeat center center;
     background-size: cover;
 }
 
